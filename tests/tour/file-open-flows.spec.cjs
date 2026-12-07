@@ -12,7 +12,7 @@ const prompt=p=>p.locator('.app-choice-dialog');
 // Opening a .gpres reads the zip in the heavy worker; a cold Windows CI runner
 // (first archive read and antivirus scan) can take well over 5 s.
 const readTimeout=20000;
-async function choosePptx(p,mode){await p.getByRole('button',{name:'PowerPoint',exact:true}).click();await p.getByRole('menuitem',{name:'PowerPoint İçe Aktar',exact:true}).click();await expect(prompt(p).getByRole('heading')).toHaveText('PowerPoint nasıl içe aktarılsın?');if(mode)await prompt(p).getByRole('button',{name:mode,exact:true}).click();}
+async function choosePptx(p,mode){await p.getByRole('button',{name:'İçe aktar',exact:true}).click();await p.getByRole('menuitem',{name:'PowerPoint dosyası (.pptx)',exact:true}).click();await expect(prompt(p).getByRole('heading')).toHaveText('PowerPoint nasıl içe aktarılsın?');if(mode)await prompt(p).getByRole('button',{name:mode,exact:true}).click();}
 test('gpres selection confirms before dirty guard; cancel preserves workspace and success navigates to Slides',async({},info)=>{
  const {app,page,errors}=await setup(info,{dirty:true});try{
   await page.getByRole('button',{name:'Dosyadan Aç',exact:true}).click();await expect(prompt(page).getByRole('heading')).toHaveText('Bu sunumu açalım mı?');await expect(prompt(page)).toContainText('Seçilen sunum.gpres');await prompt(page).getByRole('button',{name:'İptal',exact:true}).click();expect(await page.evaluate(()=>window.flowStore.getState().presentation.id)).toBe('original');

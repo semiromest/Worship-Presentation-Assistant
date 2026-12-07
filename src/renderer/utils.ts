@@ -1,9 +1,10 @@
+import type { PptxImportResult } from '../shared/pptxImport';
 import { calculateFit, calculateCover, wrapCanvasText, canvasTypography, canvasLinePlacement, textItemInsets } from '../shared/canvasLayout';
 import { hymnCreditFontSize, formatHymnCredit, readHymnAuthorPosition, readHymnAuthorSize } from './hymnAuthorSettings';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useEffect, useState, useRef } from 'react';
-import type { Slide, WatermarkConfig, WatermarkPosition } from './types';
+import type { Slide, SlideStyles, TextStyle, WatermarkConfig, WatermarkPosition } from './types';
 import { getSlideDisplayContent } from '../shared/slideContent';
 import { useWatermarkStore } from './state/useWatermarkStore';
 import { parseCountdownContent, getCountdownRemaining } from './countdownUtils';
@@ -190,7 +191,7 @@ async function renderTextSlide(
     if (bgImg) drawImageSafe(ctx, bgImg, 'cover', W, H);
   }
 
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles: Partial<SlideStyles> = slide.styles ?? {};
   const displayContent = getSlideDisplayContent(slide);
   if (!displayContent) return true;
 
@@ -431,9 +432,9 @@ async function renderLoopVideoFrame(
   const waitForPaint = async () => {
     // requestVideoFrameCallback fires exactly when the decoded frame is
     // presented by the video engine — much more reliable than rAF alone.
-    if (typeof (video as any).requestVideoFrameCallback === 'function') {
+    if (typeof video.requestVideoFrameCallback === 'function') {
       await new Promise<void>((resolve) => {
-        (video as any).requestVideoFrameCallback(() => resolve());
+        video.requestVideoFrameCallback(() => resolve());
         // Safety net in case the callback never fires (e.g. paused decoder).
         setTimeout(resolve, 800);
       });
@@ -631,7 +632,7 @@ async function renderItemsSlide(
       }
     } else if (item.type === 'text' && item.content) {
       // Text item — mirror the live renderer (centered, wrapping, styled).
-      const ts = (item.textStyles ?? {}) as Record<string, any>;
+      const ts: Partial<TextStyle> = item.textStyles ?? {};
       const fontSize = Math.max(4 / outScale, (ts.fontSize || 32) * baseScale);
       const lineHeight = (ts.lineHeight ?? 1.25) * fontSize;
       const inset = textItemInsets(ts.insetPercent, iw, ih, 8 * baseScale);
@@ -935,22 +936,7 @@ export async function generateSlideThumbnail(
 }
 
 // ─── PPTX Import Helpers ──────────────────────────────────────────────────
-export interface PptxSlideResult {
-  slideNumber: number;
-  /** Base64 data URI of the rendered slide (self-contained, survives saves). */
-  imageData: string;
-  width: number;
-  height: number;
-  format: 'png';
-}
-
-export interface PptxImportResult {
-  warnings?: string[];
-  success: boolean;
-  slides?: PptxSlideResult[];
-  error?: string;
-  presentationName: string;
-}
+export type { PptxSlideResult, PptxImportResult } from '../shared/pptxImport';
 
 export function convertPptxToSlides(
   pptxResult: PptxImportResult,

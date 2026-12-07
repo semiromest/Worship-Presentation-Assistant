@@ -21,10 +21,10 @@ const INTRO_ONLY = new Set<GuideStep>(['slide-library-intro', 'screen-intro', 'c
 const LANGUAGES = { tr: 'Türkçe', en: 'English', de: 'Deutsch', es: 'Español', ko: '한국어' } as const;
 
 class GuideErrorBoundary extends Component<{ children: ReactNode; fail: () => void }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.fail(); }
-  render() { return this.state.failed ? null : this.props.children; }
+  override componentDidCatch() { this.props.fail(); }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 
 const anchor = (name: string) => document.querySelector<HTMLElement>(`[data-guide-anchor="${name}"]`);

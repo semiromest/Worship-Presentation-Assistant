@@ -15,9 +15,10 @@ const isGradientImage = (value: unknown): value is string =>
   typeof value === 'string' && IMAGE_RE.test(value);
 
 /** Geçerli girdiyi döndürür, bozuksa null. Tek bozuk kayıt tüm kütüphaneyi kilitlemez. */
-function parseEntry(value: any): GradientLibraryEntry | null {
+function parseEntry(input: unknown): GradientLibraryEntry | null {
+  if (!input || typeof input !== 'object') return null;
+  const value = input as Record<string, unknown>;
   if (
-    !value ||
     typeof value.id !== 'string' ||
     typeof value.name !== 'string' ||
     !Number.isFinite(value.createdAt) ||

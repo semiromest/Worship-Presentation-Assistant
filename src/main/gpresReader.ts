@@ -96,7 +96,13 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, task: (item: T
 
 // ─── JSON ──────────────────────────────────────────────────────────────────
 
-export function parsePresentation(bytes: Buffer, limits: Limits = GPRES_LIMITS): any {
+/** A parsed .gpres document: validated to be an object with a slides array of objects. */
+export interface GpresDocument {
+  slides: Record<string, unknown>[];
+  [key: string]: unknown;
+}
+
+export function parsePresentation(bytes: Buffer, limits: Limits = GPRES_LIMITS): GpresDocument {
   if (bytes.length > limits.json) fail('JSON size limit exceeded');
   let text = bytes.toString('utf8');
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // Windows düzenleyicilerinin eklediği BOM
@@ -106,10 +112,11 @@ export function parsePresentation(bytes: Buffer, limits: Limits = GPRES_LIMITS):
   } catch {
     fail('malformed JSON');
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray((data as any).slides)) fail('presentation must contain slides');
-  for (const slide of (data as any).slides) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray((data as { slides?: unknown }).slides)) fail('presentation must contain slides');
+  for (const slide of (data as { slides: unknown[] }).slides) {
     if (!slide || typeof slide !== 'object' || Array.isArray(slide)) fail('invalid slide');
-    if (slide.loopItems !== undefined && (!Array.isArray(slide.loopItems) || slide.loopItems.some((item: unknown) => !item || typeof item !== 'object' || Array.isArray(item)))) fail('invalid loop items');
+    const { loopItems } = slide as { loopItems?: unknown };
+    if (loopItems !== undefined && (!Array.isArray(loopItems) || loopItems.some((item: unknown) => !item || typeof item !== 'object' || Array.isArray(item)))) fail('invalid loop items');
   }
   // Yinelemesiz gezinti: derinlik sınırı ve tehlikeli anahtarlar. Object.entries yerine indeks/anahtar listesi (ara dizi üretmez).
   const pending: [object, number][] = [[data as object, 0]];
@@ -129,7 +136,7 @@ export function parsePresentation(bytes: Buffer, limits: Limits = GPRES_LIMITS):
       }
     }
   }
-  return data;
+  return data as GpresDocument; // shape checked above: object with a slides array of objects
 }
 
 // ─── Okuma ─────────────────────────────────────────────────────────────────
@@ -340,7 +347,7 @@ async function promote(from: string, to: string): Promise<void> {
 
 /** No archive entry name is ever used as a filesystem destination. Inflation is
  * streamed and bounded by actual bytes, independently of untrusted ZIP sizes. */
-export async function readGpres(source: string | Buffer, mediaDir: string, limits: Limits = GPRES_LIMITS, options: { validateOnly?: boolean } = {}): Promise<{ data: any; mediaCount: number }> {
+export async function readGpres(source: string | Buffer, mediaDir: string, limits: Limits = GPRES_LIMITS, options: { validateOnly?: boolean } = {}): Promise<{ data: GpresDocument; mediaCount: number }> {
   const handle = typeof source === 'string' ? await fs.open(source, 'r') : null;
   let staging: string | undefined;
   try {
@@ -412,7 +419,7 @@ export async function readGpres(source: string | Buffer, mediaDir: string, limit
     });
 
     // Belge tek geçişte taranır: yalnızca medya adı ya da satır içi görsel olabilecek dizgilerin konumu toplanır.
-    const refs: { parent: any; key: any; value: string }[] = [];
+    const refs: { parent: Record<string, unknown>; key: string; value: string }[] = [];
     const inline = new Set<string>();
     walkStrings(data, (value, parent, key) => {
       if (value.startsWith('data:image/')) inline.add(value);

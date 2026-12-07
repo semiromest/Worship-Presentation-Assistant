@@ -53,6 +53,12 @@ export default defineConfig(({ command }) => ({
                 '@napi-rs/canvas',
                 // Native NDI binding (prebuilt per platform, unpacked from asar).
                 'grandi',
+                // Blackmagic ATEM control: loads its FreeType binding and optional worker threads from
+                // node_modules. Panels: node-hid's Node-API binding (pkg-prebuilds, unpacked from asar).
+                'atem-connection',
+                'node-hid',
+                // Android phone screens over USB: napi-rs binding from @node-usb/* (unpacked from asar).
+                'usb',
               ],
               // Phase 7: second entry — the heavy-work UtilityProcess. Input
               // overrides the single lib entry (see vite-plugin-electron docs).
@@ -62,6 +68,8 @@ export default defineConfig(({ command }) => ({
                 pptxImportWorker: path.join(__dirname, 'src/main/utility/pptxImportWorker.ts'),
                 gradientWorker: path.join(__dirname, 'src/main/utility/gradientWorker.ts'),
                 ndiWorker: path.join(__dirname, 'src/main/output/ndiWorker.ts'),
+                ndiReceiverWorker: path.join(__dirname, 'src/main/output/ndiReceiverWorker.ts'),
+                streamWorker: path.join(__dirname, 'src/main/stream/streamWorker.ts'),
               },
               output: { entryFileNames: '[name].js' },
             },

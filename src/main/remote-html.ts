@@ -1,5 +1,4 @@
 // ─── Remote HTML (mobile interface) ───────────────────────────────────────────
-/* eslint-disable */
 import remoteScript from './remote-script.js?raw';
 import { UI_WEB_FONT_CSS, UI_WEB_FONT_STACK, UI_WEB_MONO_STACK } from './uiWebFont';
 
@@ -996,7 +995,35 @@ body::after {
 
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 
+<script>
+/* Plain ES5 on purpose: it must still run when the main script cannot (old iOS Safari),
+   and report why to the computer's connection check. */
+(function () {
+  var sent = 0;
+  function report(message) {
+    if (!message || sent >= 3) return;
+    sent++;
+    try {
+      var token = /[?&]token=([^&]+)/.exec(location.search);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/client-log' + (token ? '?token=' + token[1] : ''), true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.send(JSON.stringify({ message: String(message).slice(0, 280) }));
+    } catch (e) { /* nothing else to do */ }
+    try {
+      var notice = document.getElementById('notice');
+      if (notice) { notice.textContent = 'Remote page error: ' + String(message).slice(0, 120); notice.className += ' show error'; }
+    } catch (e) { /* ignore */ }
+  }
+  window.addEventListener('error', function (event) {
+    report((event && event.message ? event.message : 'Script error') + (event && event.lineno ? ' (line ' + event.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event && event.reason;
+    report('Unhandled: ' + (reason && reason.message ? reason.message : String(reason)));
+  });
+})();
+</script>
 <script>${remoteScript.replace(/<\/script/gi, '<\\/script')}</script>
 </body>
 </html>`;
-/* eslint-enable */

@@ -10,7 +10,8 @@ export function useProgramVideoAudio(enabled: boolean): void {
     const tap = new ProgramAudioTap('video', send);
     const known = new Set<HTMLVideoElement>();
     const scan = () => {
-      const current = new Set(document.querySelectorAll('video'));
+      // Studio camera previews are pictures only; they never join the program audio.
+      const current = new Set(document.querySelectorAll<HTMLVideoElement>('video:not([data-studio-source])'));
       for (const video of current) if (!known.has(video)) { known.add(video); void tap.add(video); }
       for (const video of known) if (!current.has(video)) { known.delete(video); tap.remove(video); }
     };

@@ -30,6 +30,7 @@ import {
 } from './editorSelection';
 import { normalizeItems, updateItemAt } from './editorUtils';
 import { backgroundPatch } from '../gradientBackground';
+import { exhaustive } from '../../shared/exhaustive';
 
 /** Where an edit is applied: only the working slide, or every selected slide. */
 export type EditScope = 'active' | 'selected';
@@ -344,6 +345,7 @@ export function editorDeckReducer(state: HistoryState, action: EditorDeckAction)
     }
 
     default:
+      exhaustive(action);
       return state;
   }
 }

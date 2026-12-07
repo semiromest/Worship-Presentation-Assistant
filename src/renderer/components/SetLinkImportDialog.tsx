@@ -84,8 +84,8 @@ export default function SetLinkImportDialog({
       if (results.length === 0) {
         setNote(t('common.setImportNoSongs'));
       }
-    } catch (e: any) {
-      setError(e?.message ?? t('common.setImportFetchError'));
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : t('common.setImportFetchError'));
     } finally {
       setLoading(false);
       setProgress(null);
@@ -155,7 +155,7 @@ export default function SetLinkImportDialog({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder={t('common.setImportPlaceholder')}
-            className="w-full bg-black/30 border border-white/10 rounded-md p-2 text-sm text-white placeholder:text-white/25 focus-visible:border-blue-500/60 focus-visible:outline-none"
+            className="w-full bg-black/30 border border-white/10 rounded-md p-2 text-sm text-white placeholder:text-white/45 focus-visible:border-blue-500/60 focus-visible:outline-none"
           />
         </div>
 

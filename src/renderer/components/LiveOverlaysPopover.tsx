@@ -14,7 +14,7 @@ import { cn } from '../utils';
 
 type OverlayTab = 'message' | 'speaker';
 
-const fieldClass = 'w-full rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-white placeholder:text-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+const fieldClass = 'w-full rounded-lg border border-white/10 bg-black/30 px-2.5 py-2 text-sm text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
 
 // Keep reusable content separate from the state observed by live outputs.
 function useSavedOverlay<K extends keyof LiveOverlayState>(key: K, fallback: LiveOverlayState[K]) {
@@ -102,7 +102,7 @@ function MessagePanel() {
       <label className="block space-y-1.5">
         <span className="flex items-center justify-between text-xs text-white/65">
           {t('liveOverlays.messageLabel')}
-          <span className="font-mono text-[11px] text-white/40">{draft.length}/{TICKER_MAX_LENGTH}</span>
+          <span className="font-mono text-[11px] text-white/55">{draft.length}/{TICKER_MAX_LENGTH}</span>
         </span>
         <textarea value={draft} rows={3} maxLength={TICKER_MAX_LENGTH} autoFocus
           onChange={(event) => setDraft(event.target.value)}

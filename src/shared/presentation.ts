@@ -101,7 +101,7 @@ export interface MediaItem {
 // ─── Slide Types ──────────────────────────────────────────────────────────────
 
 export interface SlideItem {
-  styles: any;
+  styles?: Record<string, unknown>;
   id: string;
   type: 'text' | 'image' | 'group' | 'shape';
   content?: string;
@@ -135,6 +135,9 @@ export interface VideoTextOverlay extends SlideItem {
   endSeconds?: number;
 }
 
+/** Text and background styling of a whole slide (see Slide.styles). */
+export type SlideStyles = NonNullable<Slide['styles']>;
+
 export interface Slide {
   sectionId?: string;
   /** Compatibility snapshot for older project readers. */
@@ -144,6 +147,12 @@ export interface Slide {
   content: string;
   /** Text slide created from the Bible browser or a quick verse. */
   scripture?: true;
+  /**
+   * 'screen' slides only: a live camera / capture card (SDI, HDMI), NDI source, phone camera or
+   * mirrored phone screen shown while the slide is on air (see shared/liveSource.ts). Without it a
+   * screen slide captures the screen or window in `mediaUrl`.
+   */
+  liveSource?: import('./liveSource').LiveSlideSource;
   /** Durable YouTube reference; transient stream URLs are never saved in slides. */
   youtubeMusic?: import('./youtubeMusic').YouTubeMusicResult;
   musicSettings?: { volume?: number; autoPlay?: boolean; attachment?: boolean };

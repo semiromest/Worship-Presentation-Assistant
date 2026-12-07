@@ -82,7 +82,7 @@ export const LayerPanel = memo(function LayerPanel({
                 )}
               >
                 <Icon className={cn('h-3.5 w-3.5 shrink-0', selected ? 'text-blue-200' : 'text-white/45')} aria-hidden="true" />
-                <span className={cn('min-w-0 flex-1 truncate text-xs', hidden && 'text-white/40 line-through')}>
+                <span className={cn('min-w-0 flex-1 truncate text-xs', hidden && 'text-white/50 line-through')}>
                   {getItemLabel(item)}
                 </span>
 

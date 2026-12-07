@@ -32,14 +32,14 @@ const inflate = (bytes: Bytes) => transform(bytes, new DecompressionStream('defl
 const sha256 = async (bytes: Bytes) => toHex(await crypto.subtle.digest('SHA-256', bytes));
 
 /** Visits every media-bearing string (mediaUrl, thumbnailUrl, backgroundImage, backgroundVideo). */
-function walkMedia(node: unknown, visit: (value: string, parent: any, key: string) => void): void {
+function walkMedia(node: unknown, visit: (value: string, parent: Record<string, unknown>, key: string) => void): void {
   const pending: unknown[] = [node];
   while (pending.length) {
     const value = pending.pop();
     if (!value || typeof value !== 'object') continue;
     for (const key of Object.keys(value)) {
-      const child = (value as any)[key];
-      if (typeof child === 'string' && MEDIA_KEYS.has(key)) visit(child, value, key);
+      const child = (value as Record<string, unknown>)[key];
+      if (typeof child === 'string' && MEDIA_KEYS.has(key)) visit(child, value as Record<string, unknown>, key);
       else if (child && typeof child === 'object') pending.push(child);
     }
   }
@@ -92,7 +92,7 @@ export async function writeGpres(content: string): Promise<Blob> {
   validateProject(data);
   if (!data.id) data.id = crypto.randomUUID();
 
-  const locations: { parent: any; key: string; value: string }[] = [];
+  const locations: { parent: Record<string, unknown>; key: string; value: string }[] = [];
   walkMedia(data, (value, parent, key) => { if (value) locations.push({ parent, key, value }); });
 
   const byRef = new Map<string, Asset | 'external' | null>();

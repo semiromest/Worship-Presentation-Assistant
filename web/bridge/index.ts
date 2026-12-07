@@ -17,6 +17,7 @@ import { IS_OUTPUT, closeOutput, downloadPolicyFile, defaultOutputOpen, getDispl
 import { captureScreenFrame, getScreenSources, installScreenCaptureShim } from './screen';
 import { prunePresetStore } from '../../src/shared/presetRetention';
 import { supportAvailability, supportUrl, type SupportPlatform } from '../../src/shared/support';
+import type { ProjectorFrame } from '../../src/shared/projectorSnapshot';
 
 const noop = () => {};
 const none = async () => null;
@@ -72,8 +73,8 @@ const methods: Partial<Record<keyof ElectronAPI, unknown>> & Record<string, unkn
   getDisplays,
   getProjectorOutputs: async () => outputStatus(),
   getProjectorStatus: async () => defaultOutputOpen(),
-  toggleProjector: async (initialData?: unknown, displayId?: string) => toggleOutput(initialData, displayId),
-  openProjector: async (displayId: string, initialData?: unknown) => openOutput(displayId, initialData),
+  toggleProjector: async (initialData?: unknown, displayId?: string) => toggleOutput(initialData as ProjectorFrame | undefined, displayId),
+  openProjector: async (displayId: string, initialData?: unknown) => openOutput(displayId, initialData as ProjectorFrame | undefined),
   closeProjector: async (displayId: string) => closeOutput(displayId),
   updateProjector: async (data: unknown) => updateOutputs(data),
   notifyProjectorReady: IS_OUTPUT ? notifyOutputReady : noop,
@@ -177,12 +178,26 @@ const methods: Partial<Record<keyof ElectronAPI, unknown>> & Record<string, unkn
 
   // still desktop-only (left undefined where the renderer checks for the capability)
   remoteStart: undefined, remoteResetPairing: undefined, remoteGetSettings: undefined, remoteSetAutoStart: undefined,
+  mcpGetStatus: undefined, mcpSetEnabled: undefined, mcpListClients: undefined,
+  mcpConnectClient: undefined, mcpDisconnectClient: undefined, mcpOpenClient: undefined,
+  respondMcp: undefined, onMcpRequest: undefined, onMcpStatus: undefined,
+  // Broadcast page (NDI, studio sources, live streaming, ATEM and panels) and other main-process work.
+  // The renderer checks these with `typeof … === 'function'`, which the catch-all proxy would answer yes to.
+  getNdiStatus: undefined, ndiStudioSetNetwork: undefined, liveGetSettings: undefined,
+  atemConnect: undefined, panelSetEnabled: undefined,
+  imageTranslate: undefined, mediaOptimizeImage: undefined, selectPdfFile: undefined, googleSlidesStatus: undefined,
   sttGetStatus: async () => ({ hasKey: false, keyHint: null, sessionStatus: 'idle', sessionId: null, config: null }),
   getRemoteUrl: async () => '', getRemoteDebug: async () => ({}),
   publicTunnelStatus: async () => ({ active: false, url: '', state: 'idle' }),
   shareGetStatus: async () => ({ active: false, url: '', clientCount: 0 }),
   screenShareGetStatus: async () => ({ active: false, url: '', clientCount: 0 }),
   getPreviewDemand: async () => ({ all: false, indices: [] }),
+  // The notices file ships with the desktop installer; the web app links to the source instead.
+  openLegal: async (what: 'notices' | 'ffmpeg-source') => {
+    const url = what === 'ffmpeg-source' ? 'https://ffmpeg.org/download.html' : 'https://github.com/semiromest/Worship-Presentation-Assistant/blob/master/LICENSE';
+    window.open(url, '_blank', 'noopener'); // returns null with noopener, so it says nothing about success
+    return { ok: true };
+  },
   sharePublish: noop, screenShareFrame: noop, sttSendAudio: noop, appDialogsReady: noop, respondAppDialog: noop,
 };
 

@@ -185,7 +185,8 @@ test('Google Slides cancels and signs out independently of Drive, then imports a
     state.setDriveFilesLoaded(true);
     return state.presentation.slides.map(slide => slide.id);
   });
-  await page.getByRole('button', { name: 'Google Slides', exact: true }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Google Slides', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Google Slides' });
   const { common, drive, googleSlides } = require('../../src/renderer/locales/en/translation.json');
   const signIn = dialog.getByRole('button', { name: drive.signIn, exact: true });
@@ -234,7 +235,8 @@ test('Canva library searches and appends slides through the PowerPoint import fl
     state.setActiveTab('presentations');
     return state.presentation.slides.length;
   });
-  await page.getByRole('button', { name: 'Canva', exact: true }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Canva', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Canva' });
   const { drive, googleSlides } = require('../../src/renderer/locales/en/translation.json');
   await dialog.getByRole('button', { name: drive.signIn, exact: true }).click();

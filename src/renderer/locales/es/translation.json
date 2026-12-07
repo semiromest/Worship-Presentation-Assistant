@@ -151,8 +151,8 @@
     "moreColumns": "Muestra más diapositivas por fila para ver más de la presentación a la vez.",
     "gallery": "Aplica fotos, vídeos y degradados guardados como fondos de las diapositivas de texto seleccionadas.",
     "templates": "Añade diapositivas guardadas de forma independiente con todos sus textos y medios a la presentación.",
-    "startLive": "Inicia la emisión mostrando la diapositiva seleccionada en la pantalla de salida.",
-    "stopLive": "Cierra la pantalla de salida para detener la emisión.",
+    "startLive": "Inicia la proyección mostrando la diapositiva seleccionada en la pantalla de salida.",
+    "stopLive": "Cierra la pantalla de salida para detener la proyección.",
     "inspector": "Abre o cierra el panel derecho con las herramientas de contenido y apariencia de la diapositiva seleccionada."
   },
   "slideLibrary": {
@@ -267,7 +267,8 @@
     "calendar": "Calendario",
     "settings": "Ajustes",
     "sidebarLabel": "Navegación principal",
-    "autosaves": "Copias de seguridad automáticas"
+    "autosaves": "Copias de seguridad automáticas",
+    "ndi": "Transmisión"
   },
   "common": {
     "imageTranslateBulkTitle": "Traducir texto de las imágenes",
@@ -468,8 +469,8 @@
     "moveSelectedDown": "Mover la diapositiva seleccionada hacia abajo",
     "deleteSelected": "Eliminar la diapositiva seleccionada",
     "duplicateSelected": "Duplicar la diapositiva seleccionada",
-    "startBroadcast": "Iniciar en vivo",
-    "stopBroadcast": "Detener en vivo",
+    "startBroadcast": "Iniciar proyección",
+    "stopBroadcast": "Detener proyección",
     "livePreview": "Vista previa en vivo",
     "navigation": "Navegación",
     "prevSlide": "Diapositiva anterior (←, K, RePág)",
@@ -840,9 +841,9 @@
       "moveDown": "Mover abajo",
       "mute": "Silenciar",
       "unmute": "Activar Sonido",
-      "broadcast": "Transmisión en Vivo",
+      "broadcast": "Proyección",
       "blackScreen": "Alternar pantalla negra",
-      "closeBroadcast": "Cerrar transmisión",
+      "closeBroadcast": "Cerrar proyección",
       "tabIntro": "Resumen de Pestañas",
       "tabPresentations": "Guardar, cargar presentaciones e importar archivos PowerPoint",
       "tabSlides": "Lista de diapositivas, edición y panel derecho",
@@ -1145,7 +1146,7 @@
     "sttMicDeviceFallback": "Micrófono {{index}}",
     "sttInputDeviceUnavailable": "Dispositivo no disponible",
     "sttInputDeviceHint": "La fuente seleccionada se usa al iniciar una sesión.",
-    "sttBroadcastEndCaptionsPrompt": "La transmisión se ha cerrado pero los subtítulos siguen activos. ¿Detener también los subtítulos?",
+    "sttBroadcastEndCaptionsPrompt": "La proyección se ha detenido pero los subtítulos siguen activos. ¿Detener también los subtítulos?",
     "sttKeepCaptions": "Mantener subtítulos activos",
     "sttOpenSettings": "Abrir Ajustes",
     "sttError": "Se ha producido un error.",
@@ -1194,7 +1195,7 @@
     "sttShareNetworkChanged": "La red cambió — escanea el nuevo código QR.",
     "sttShareHint": "Los teléfonos en la misma red Wi-Fi pueden escanear.",
     "screenShareTitle": "Espectadores en el teléfono",
-    "screenShareDesc": "Los espectadores ven la diapositiva en vivo actual a pantalla completa en su teléfono.",
+    "screenShareDesc": "Los espectadores ven la diapositiva proyectada a pantalla completa en su teléfono.",
     "screenShareStart": "Iniciar transmisión al teléfono",
     "screenShareStop": "Detener transmisión al teléfono",
     "screenShareQrAlt": "Código QR de la transmisión en vivo — escanéalo con tu teléfono",
@@ -1358,7 +1359,19 @@
     "sttAddLanguage": "Añadir idioma",
     "sttSuggestedLanguages": "Sugeridos",
     "sttAllLanguages": "Todos los idiomas",
-    "sttLangLockedShort": "Bloqueado durante la sesión"
+    "sttLangLockedShort": "Bloqueado durante la sesión",
+    "deletePart": "Eliminar parte {{number}}",
+    "remoteDiagPhoneRequests": "Solicitudes del teléfono",
+    "remoteDiagPhoneScriptError": "Error de página en el teléfono",
+    "remoteDiagPhoneUnauthorized": "Clave de acceso del teléfono",
+    "remoteDiagPhoneSocket": "Conexión en vivo del teléfono",
+    "remoteDiagIphoneTitle": "Posibles causas en iPhone",
+    "remoteDiagIphone1": "El iPhone y el ordenador deben estar en la misma Wi-Fi; las redes de invitados aíslan los dispositivos.",
+    "remoteDiagIphone2": "Desactiva Ajustes > Datos móviles > Asistencia Wi-Fi; en una Wi-Fi sin internet el iPhone puede pasar a datos móviles.",
+    "remoteDiagIphone3": "Desactiva iCloud Private Relay y cualquier perfil VPN en el iPhone.",
+    "remoteDiagIphone4": "Escanea el QR con la Cámara y abre el enlace en Safari; los navegadores integrados y bloqueadores de contenido pueden cortar la conexión.",
+    "remoteDiagIphone5": "El Modo de aislamiento o un iOS muy antiguo pueden impedir que la página funcione; actualiza iOS.",
+    "remoteDiagIphone6": "Usa el QR actual de la app, no un marcador antiguo; tras restablecer el emparejamiento se rechazan los enlaces viejos."
   },
   "warnings": {
     "minSlides": "¡Debe quedar al menos 1 diapositiva!",
@@ -1596,6 +1609,10 @@
           "title": "Subtítulos y traducción",
           "description": "Configura el reconocimiento de voz y la traducción."
         },
+        "ai": {
+          "title": "Conexión con IA",
+          "description": "Prepara diapositivas con Claude o Codex."
+        },
         "autosave": {
           "title": "Almacenamiento y copias",
           "description": "Administra los guardados automáticos, su conservación, el almacenamiento de medios y su optimización."
@@ -1610,6 +1627,7 @@
         }
       },
       "keywords": {
+        "ai-connection": "ia inteligencia artificial ai mcp claude codex chatgpt conexión diapositivas",
         "phone-server": "teléfono control remoto código qr servidor inicio red compartir",
         "support": "apoyar donar patrocinio kreosus github acerca de",
         "language": "interfaz idioma español",
@@ -1648,7 +1666,8 @@
     "appearancePreview": "Vista previa de la disposición",
     "appearancePreviewHint": "La diapositiva real se reduce proporcionalmente. Los cambios de posición y tamaño aparecen al instante; el ejemplo no se añade a tu presentación.",
     "appearancePreviewSample": "Se muestra un logotipo de ejemplo y un himno de cuatro líneas. Carga un logotipo para ver el tuyo.",
-    "nextSlidePreviewDesc": "Muestra la siguiente diapositiva bajo la vista previa en vivo; un clic la envía en vivo."
+    "nextSlidePreviewDesc": "Muestra la siguiente diapositiva bajo la vista previa en vivo; un clic la envía en vivo.",
+    "recentMusic": "Reproducidas recientemente"
   },
   "stage": {
     "next": "Siguiente",
@@ -1710,17 +1729,17 @@
   "library": {
     "tools": "Herramientas de presentación",
     "powerPoint": "PowerPoint",
-    "saveFile": "Guardar en archivo",
+    "saveFile": "Archivo de presentación (.gpres)",
     "subtitle": "Prepara el culto, guarda tu trabajo y encuentra tus presentaciones.",
     "current": "Presentación actual",
     "slideCount": "{{count}} diapositivas",
-    "saved": "Guardada en Presentaciones guardadas",
-    "unsaved": "Cambios sin guardar en Presentaciones guardadas",
+    "saved": "Todos los cambios guardados",
+    "unsaved": "Cambios sin guardar",
     "backupOn": "Copia automática activa",
     "backupOff": "Copia automática desactivada",
     "backupAt": "Copia: {{time}}",
     "continueEditing": "Editar diapositivas",
-    "save": "Guardar en Presentaciones guardadas",
+    "save": "Guardar",
     "fileTools": "Archivos y PowerPoint",
     "saveFailed": "No se pudo guardar. La presentación sigue abierta. Inténtalo de nuevo.",
     "operationFailed": "La operación falló. Inténtalo de nuevo.",
@@ -1729,7 +1748,11 @@
     "confirmNew": "¿Crear una presentación? Guarda antes el trabajo actual en la biblioteca.",
     "slideCount_one": "{{count}} diapositiva",
     "slideCount_other": "{{count}} diapositivas",
-    "importPdf": "Importar PDF"
+    "importPdf": "Archivo PDF",
+    "export": "Exportar",
+    "exportPptx": "PowerPoint (.pptx)",
+    "import": "Importar",
+    "importPptxFile": "Archivo de PowerPoint (.pptx)"
   },
   "sections": {
     "includeSelectedSlides": "Mover las diapositivas seleccionadas a la nueva sección ({{count}})",
@@ -1794,7 +1817,7 @@
     "scope_other": "{{count}} diapositivas pasarán a la nueva sección."
   },
   "outputStatus": {
-    "presentation": "Presentación",
+    "presentation": "Proyección",
     "stage": "Escenario",
     "blackout": "Pantalla negra",
     "on": "Activado",
@@ -1917,7 +1940,7 @@
       },
       "presentations": {
         "title": "Guardar en biblioteca",
-        "body": "En Presentaciones, utiliza Guardar en la biblioteca en el área de la presentación actual. Esta tarea guarda en la biblioteca de práctica, no mediante Guardar en archivo."
+        "body": "En Presentaciones, utiliza Guardar en el área de la presentación actual. Esta tarea guarda en la biblioteca de práctica, no mediante el menú Exportar."
       },
       "hymns": {
         "title": "Himnos",
@@ -1970,7 +1993,7 @@
       },
       "presentations": {
         "title": "Presentaciones",
-        "body": "Las herramientas superiores reúnen nuevas presentaciones, archivos, copias de seguridad, Drive y PowerPoint. Debajo, el área de la presentación actual muestra su nombre y estado de guardado y permite seguir editando sus diapositivas."
+        "body": "Arriba están las herramientas para presentaciones nuevas y archivos, el menú Importar (Drive, Google Slides, PowerPoint, PDF) y las copias de seguridad. Debajo, el área de la presentación actual muestra su nombre y estado de guardado y permite seguir editando sus diapositivas."
       },
       "sidebar": {
         "title": "Moverte por la aplicación",
@@ -2110,7 +2133,7 @@
       },
       "save": {
         "title": "Guarda tu presentación en la biblioteca",
-        "body": "Haz clic en el botón azul Guardar en la biblioteca del área de la presentación actual. Guardar en archivo es una acción independiente. Este ejercicio guarda solo en la biblioteca de práctica; tus presentaciones reales no se ven afectadas."
+        "body": "Haz clic en el botón azul Guardar del área de la presentación actual. El menú Exportar guarda una copia como archivo y es una acción independiente. Este ejercicio guarda solo en la biblioteca de práctica; tus presentaciones reales no se ven afectadas."
       },
       "add-result": {
         "title": "¡Tu primera diapositiva está lista!",
@@ -2460,6 +2483,49 @@
     "doneTitle": "Limpieza completada",
     "ok": "Aceptar"
   },
+  "aiConnection": {
+    "title": "Conexión con IA (MCP)",
+    "description": "Claude o Codex en este ordenador puede añadir diapositivas a la presentación abierta. No hace falta una clave de API.",
+    "off": "Desactivada",
+    "waiting": "Activada. Claude o Codex aún no se ha conectado.",
+    "connected": "Activada. Última conexión: {{client}}",
+    "portInUse": "No se pudo iniciar: otro programa está usando el puerto necesario. Si hay otra copia de esta aplicación abierta, ciérrala e inténtalo de nuevo.",
+    "startFailed": "No se pudo iniciar la conexión.",
+    "retry": "Reintentar",
+    "changeFailed": "No se pudo guardar el ajuste. Inténtalo de nuevo.",
+    "privacy": "Mientras esté activada, otros programas de este ordenador también pueden leer la presentación y la biblioteca y añadir diapositivas. Todo lo que lee Claude o Codex se envía a su proveedor. Las notas del operador no se comparten. No es posible emitir en vivo, eliminar ni editar, y no se pueden añadir diapositivas mientras haya una pantalla, una salida NDI o una transmisión compartida activa.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "claudeCodeHint": "Claude en el terminal.",
+    "codexHint": "Codex CLI, la extensión para IDE y la aplicación de escritorio de ChatGPT.",
+    "exampleTitle": "Ejemplo de petición",
+    "exampleHint": "Cuando esté conectado, puedes enviar esto a Claude o Codex. Todo lo que añada se quita deshaciendo una sola vez.",
+    "example": "Voy a predicar sobre Romanos 3:1-5 y cantaremos Sublime gracia. Añade mi plantilla al principio y una cuenta atrás de 5 minutos al final.",
+    "chooseTitle": "¿Qué aplicación usas?",
+    "chooseHint": "Pulsa «Conectar» y la configuración se hará sola. Los demás ajustes de esa aplicación no cambian.",
+    "refresh": "Actualizar",
+    "checking": "Buscando aplicaciones…",
+    "checkFailed": "No se pudieron comprobar las aplicaciones. Inténtalo de nuevo.",
+    "notFound": "No encontrada",
+    "notConnected": "Sin conectar",
+    "ready": "Lista",
+    "signInNeeded": "Hay que iniciar sesión",
+    "download": "Descargar",
+    "connect": "Conectar",
+    "disconnect": "Quitar conexión",
+    "signIn": "Iniciar sesión",
+    "open": "Abrir",
+    "desktopHint": "La aplicación de escritorio de Claude: Chat y la pestaña Code. La opción más fácil para la mayoría.",
+    "desktopNext": "Último paso: cierra Claude por completo y vuelve a abrirlo. En Windows, haz clic derecho en el icono de Claude junto al reloj y elige «Salir»; cerrar la ventana no basta. Después, escribe tu petición en un chat nuevo.",
+    "claudeCodeNext": "Pulsa «Abrir» y escribe tu petición. Si Claude Code ya está abierto, ciérralo y vuelve a abrirlo.",
+    "codexNext": "Cierra Codex o la aplicación de escritorio de ChatGPT, vuelve a abrirla y escribe tu petición.",
+    "signInHint": "«Iniciar sesión» abre la ventana oficial. Esta aplicación nunca ve tu contraseña ni los datos de tu cuenta.",
+    "signInWaiting": "Termina de iniciar sesión en la ventana nueva y en el navegador y vuelve aquí. El estado se actualiza solo.",
+    "errorNotFound": "No se encontró {{app}}. Comprueba que esté instalada, ábrela una vez y pulsa «Actualizar».",
+    "errorConfig": "No se pudo modificar de forma segura el archivo de ajustes de {{app}}, así que no se ha tocado. Puede que contenga un error de escritura.",
+    "errorServer": "No se pudo iniciar la conexión. Consulta el mensaje de arriba.",
+    "errorFailed": "No ha funcionado. Cierra {{app}} e inténtalo de nuevo."
+  },
   "remoteServer": {
     "resetTitle": "Teléfonos vinculados",
     "resetHint": "Los teléfonos que escanearon este código QR siguen conectados, incluso después de reiniciar.",
@@ -2616,21 +2682,130 @@
   "broadcast": {
     "title": "Transmisión y NDI",
     "short": "Transmisión",
-    "hint": "Envía la presentación en vivo al software de transmisión de tu red",
     "ndiProgram": "Programa NDI",
-    "ndiProgramHint": "La imagen completa del público con su sonido (videos y música de fondo) como fuente NDI para OBS, vMix y otros receptores NDI de la misma red.",
-    "start": "Iniciar",
-    "stop": "Detener",
-    "sourceName": "Fuente",
     "receivers": "Receptores",
     "onProgram": "AL AIRE",
     "onPreview": "VISTA PREVIA",
-    "dropped": "Fotogramas perdidos",
     "starting": "Iniciando…",
     "unavailable": "NDI no está disponible en este equipo: {{error}}",
-    "receiverHint": "Aún no hay receptores. En OBS agrega una \"NDI Source\" (plugin DistroAV) o abre NDI Studio Monitor.",
     "ndiLyrics": "Letras NDI",
-    "ndiLyricsHint": "Solo las líneas de canciones y textos sobre fondo transparente, para colocar sobre una cámara en OBS o vMix. Las diapositivas multimedia y la pantalla negra no envían nada."
+    "ndiCaptions": "Subtítulos NDI",
+    "ndiStudio": "Estudio NDI",
+    "openStudio": "Abrir la página de Transmisión",
+    "ndiOutputs": "Salidas NDI"
+  },
+  "liveStream": {
+    "title": "Transmisión en directo a plataformas",
+    "settings": "Ajustes de transmisión",
+    "addFirst": "Añadir YouTube, Facebook, Instagram o un servidor RTMP",
+    "noKeyShort": "sin clave",
+    "start": "Empezar en directo",
+    "startMany": "Empezar en directo en {{n}} plataformas",
+    "stop": "Terminar transmisión",
+    "confirmStop": "Haga clic de nuevo para terminar",
+    "starting": "Iniciando…",
+    "loadFailed": "No se pudieron cargar los ajustes de transmisión en vivo.",
+    "retryLoad": "Reintentar",
+    "slowEncoder": "El codificador no da abasto: elija 720p o una tasa de bits menor.",
+    "state": {
+      "connecting": "CONECTANDO",
+      "live": "EN DIRECTO",
+      "reconnecting": "RECONECTANDO",
+      "retryIn": "EN {{seconds}} s",
+      "error": "ERROR"
+    },
+    "errors": {
+      "auth": "La plataforma rechazó la clave de transmisión o ha caducado. Copie una clave nueva y guárdela de nuevo.",
+      "network": "No se pudo llegar al servidor. Compruebe la conexión a internet; reintentando.",
+      "tls": "Falló la conexión segura (RTMPS). Compruebe la hora del equipo o vuelva a intentarlo.",
+      "protocol": "El servidor no respondió como un servidor RTMP. Revise la dirección del servidor.",
+      "encoder": "No se encontró un codificador H.264 que funcione. Actualice el controlador gráfico o elija otro codificador.",
+      "ffmpeg-missing": "No se encontró ffmpeg. Elija ffmpeg.exe en los ajustes de transmisión.",
+      "no-key": "Cada destino activado necesita una clave de transmisión.",
+      "no-picture": "Se cerró la fuente de imagen, así que la transmisión terminó.",
+      "unknown": "La transmisión se detuvo de forma inesperada."
+    },
+    "platform": {
+      "youtube": "YouTube",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitch": "Twitch",
+      "kick": "Kick",
+      "tiktok": "TikTok",
+      "vimeo": "Vimeo",
+      "custom": "Otro (RTMP)"
+    },
+    "platformHint": {
+      "youtube": "YouTube Studio → Emitir en directo → Emisión: copie la clave de transmisión. Deje el servidor como está.",
+      "facebook": "Facebook Live Producer → Software de streaming: copie la clave (una clave permanente se puede reutilizar).",
+      "instagram": "Solo cuentas profesionales. instagram.com en un ordenador → Crear → En directo: copie el servidor y la clave. La clave caduca al cerrar esa página.",
+      "twitch": "Panel de creador de Twitch → Configuración → Transmisión: copie la clave principal. Deje el servidor como está.",
+      "kick": "Panel de creador de Kick → Canal → URL y clave de transmisión: copie el servidor (rtmps://…) y la clave.",
+      "tiktok": "Solo cuentas con acceso a LIVE. TikTok LIVE Producer: copie la URL del servidor y la clave. Se emite en vertical.",
+      "vimeo": "Vimeo → Eventos en directo → su evento → Ajustes de transmisión: copie la clave (y el servidor si Vimeo muestra otro).",
+      "custom": "Cualquier servidor que acepte RTMP o RTMPS (Restream, X, LinkedIn, su propio servidor)."
+    },
+    "platformLabel": "Plataforma",
+    "name": "Nombre (opcional)",
+    "server": "Servidor",
+    "serverRtmps": "Esta plataforma solo acepta direcciones rtmps://.",
+    "serverInvalid": "Escriba una dirección rtmp:// o rtmps://.",
+    "key": "Clave de transmisión",
+    "keyKeep": "Guardada: déjelo vacío para conservarla",
+    "keyPlaceholder": "Pegue la clave de transmisión",
+    "showKey": "Mostrar clave",
+    "hideKey": "Ocultar clave",
+    "keyInvalid": "La clave no puede contener espacios.",
+    "whereKey": "¿Dónde encuentro la clave?",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saveFailed": "No se pudo guardar. Compruebe el servidor y la clave.",
+    "destinations": "Destinos",
+    "test": "Probar",
+    "testing": "Probando…",
+    "testHint": "Envía 4 segundos de imagen negra para comprobar que el servidor acepta la clave",
+    "testOk": "El servidor aceptó la clave.",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar «{{name}}» y su clave de transmisión?",
+    "addDestination": "Añadir destino",
+    "keysSessionOnly": "Este equipo no puede cifrar las claves guardadas; se conservan solo hasta cerrar la aplicación.",
+    "keysPrivate": "El sistema operativo cifra las claves; nunca se vuelven a mostrar ni se escriben en los registros.",
+    "picture": "Imagen y sonido",
+    "source": "Fuente",
+    "sourceProgram": "Programa (lo que ve el público)",
+    "sourceStudio": "Escena de NDI Studio",
+    "quality": "Calidad",
+    "bitrate": "Tasa de bits de vídeo (kbps)",
+    "encoder": "Codificador",
+    "encoderAuto": "Automático ({{name}})",
+    "upload": "Subida ≈ {{mbps}} Mbps",
+    "encoders": {
+      "h264_nvenc": "NVIDIA NVENC",
+      "h264_qsv": "Intel Quick Sync",
+      "h264_amf": "AMD AMF",
+      "h264_mf": "Windows Media Foundation",
+      "h264_videotoolbox": "Apple VideoToolbox",
+      "libopenh264": "OpenH264 (software)",
+      "libx264": "x264 (software)"
+    },
+    "verticalBadgeHint": "Recibe la imagen vertical (9:16)",
+    "vertical": "Imagen vertical (9:16)",
+    "verticalHint": "Para directos verticales como YouTube Shorts. Se codifica otra vez a partir de la misma imagen.",
+    "verticalHintInstagram": "Instagram muestra los directos en vertical; déjelo activado.",
+    "instagramLandscape": "Instagram muestra una imagen horizontal pequeña, con franjas anchas arriba y abajo.",
+    "verticalLayout": "Imagen vertical ({{size}})",
+    "layouts": {
+      "blur": "Fondo desenfocado",
+      "fit": "Franjas negras",
+      "crop": "Recortar el centro"
+    },
+    "layoutHints": {
+      "blur": "La diapositiva entera en el centro, sobre una copia desenfocada de sí misma. No se corta nada.",
+      "fit": "La diapositiva entera en el centro, con negro arriba y abajo. No se corta nada.",
+      "crop": "Solo el centro de la imagen llena la pantalla: se cortan los lados de diapositivas y letras. Adecuado para una cámara."
+    },
+    "uploadHint": "Cada destino envía su propia copia."
   },
   "liveOverlays": {
     "saveDraft": "Guardar sin emitir",
@@ -2655,5 +2830,411 @@
     "speakerNamePlaceholder": "p. ej. Pastor Daniel Reyes",
     "speakerTitle": "Cargo (opcional)",
     "speakerTitlePlaceholder": "p. ej. Pastor principal · Grace Chapel"
+  },
+  "ndiStudio": {
+    "title": "Transmisión",
+    "desktopOnly": "La página de Transmisión (estudio, NDI, transmisión en vivo y control del mezclador) solo está disponible en la aplicación de escritorio.",
+    "dismiss": "Cerrar",
+    "status": {
+      "ready": "NDI {{version}} listo",
+      "readyShort": "NDI listo",
+      "unavailable": "NDI no disponible"
+    },
+    "outputs": {
+      "receivers": "Receptores: {{n}}",
+      "program": {
+        "title": "Programa"
+      },
+      "lyrics": {
+        "title": "Letras (transparente)"
+      },
+      "captions": {
+        "title": "Subtítulos en vivo (transparente)"
+      },
+      "studio": {
+        "title": "Escena de estudio"
+      }
+    },
+    "scenarios": {
+      "applied": "\"{{name}}\" aplicado. La salida está en vivo en la red.",
+      "needs_camera": "Conecte una cámara y permita el acceso para esta configuración.",
+      "needs_ndi": "Todavía no se ha encontrado otra fuente NDI en la red.",
+      "cameraLyrics": {
+        "title": "Cámara + letras (en la app)",
+        "desc": "La app toma la cámara USB/de captura, pone encima letras y subtítulos y crea una sola fuente con el micrófono."
+      },
+      "presentationPip": {
+        "title": "Presentación + orador en la esquina",
+        "desc": "Presentación a pantalla completa y la cámara del orador en una ventana redondeada en la esquina (imagen en imagen)."
+      },
+      "ndiRelay": {
+        "title": "Letras sobre una cámara NDI",
+        "desc": "Toma una fuente NDI de la red (cámara PTZ, cámara del móvil, otro equipo), añade las letras y lleva su audio."
+      },
+      "overlayPack": {
+        "title": "Un paquete de superposición transparente",
+        "desc": "Letra y subtítulos juntos en una sola capa transparente."
+      },
+      "greenScreen": {
+        "title": "Pantalla verde (chroma key)",
+        "desc": "La persona delante de un fondo verde se recorta y se coloca sobre la presentación. Tono y suavidad ajustables."
+      }
+    },
+    "kind": {
+      "camera": "Cámara",
+      "ndi": "Fuente NDI",
+      "presentation": "Presentación",
+      "lyrics": "Letras",
+      "captions": "Subtítulos en vivo",
+      "color": "Color / atenuador",
+      "phone": "Cámara del teléfono",
+      "image": "Imagen",
+      "video": "Vídeo",
+      "text": "Texto",
+      "screen": "Ventana / pantalla del teléfono"
+    },
+    "sources": {
+      "title": "Fuentes",
+      "cameras": "Cámaras",
+      "refresh": "Actualizar",
+      "allowDevices": "Permitir acceso para ver los nombres de cámaras y micrófonos",
+      "noCameras": "No se encontró ninguna cámara.",
+      "network": "Fuentes NDI en la red",
+      "searching": "Buscando",
+      "noNdi": "No hay fuentes NDI en la red.",
+      "unavailable": "El receptor NDI no pudo iniciarse: {{error}}",
+      "retry": "Reintentar",
+      "thisApp": "Esta app",
+      "add": "Añadir a la escena",
+      "addTitle": "Añadir",
+      "imageHint": "Logotipo, imagen o fondo. También puede soltar archivos en el monitor.",
+      "noNdiHint": "Las fuentes NDI deben estar en la misma red; permita NDI en redes privadas en el firewall.",
+      "scan": "Buscar en la red durante 30 segundos",
+      "scanShort": "Buscar",
+      "stopScan": "Dejar de buscar",
+      "scanHeld": "Buscando mientras la escena usa este tipo de fuente",
+      "scanPrompt": "Pulse Buscar para encontrar fuentes.",
+      "videoHint": "Un vídeo en bucle y sin sonido (fondo, cuenta atrás)",
+      "addSlide": "Añadir como diapositiva a la presentación",
+      "slideAdded": "\"{{name}}\" se añadió a la presentación como diapositiva en vivo."
+    },
+    "phones": {
+      "title": "Cámaras de teléfono",
+      "none": "Abra Framecast en el teléfono y pulse Buscar.",
+      "addressPlaceholder": "Dirección del teléfono (192.168.1.20)",
+      "addAddress": "Añadir",
+      "offline": "No se puede conectar, reintentando"
+    },
+    "monitor": {
+      "label": "Escena de estudio; arrastre las capas para moverlas y las esquinas para redimensionarlas",
+      "emptyTitle": "La escena está vacía",
+      "emptyHint": "Añada una fuente desde la izquierda o suelte una imagen aquí.",
+      "live": "En vivo",
+      "waiting": "Esperando",
+      "draft": "Vista previa de borrador",
+      "snap": "Ajuste",
+      "keys": "Flechas: mover (Mayús: rápido, Alt: fino) · Supr: quitar · Ctrl+D: duplicar · Mayús+esquina: mantener proporción · 1–9: pasar a una escena guardada",
+      "dropOnlyImages": "Solo se pueden soltar archivos de imagen.",
+      "safeArea": "Guías",
+      "safeAreaHint": "Áreas seguras y centro: mantenga el texto dentro del marco interior"
+    },
+    "layers": {
+      "title": "Capas",
+      "empty": "Aún no hay capas.",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "forward": "Traer adelante",
+      "backward": "Enviar atrás",
+      "duplicate": "Duplicar",
+      "remove": "Quitar",
+      "full": "La escena tiene el número máximo de capas.",
+      "lock": "Bloquear (no se mueve en el monitor)",
+      "unlock": "Desbloquear"
+    },
+    "studio": {
+      "start": "Iniciar el estudio",
+      "stop": "Detener el Estudio",
+      "background": "Fondo",
+      "transparent": "Transparente",
+      "color": "Color",
+      "transparentHint": "Las zonas vacías se envían transparentes.",
+      "ndi": "NDI",
+      "ndiHint": "Enviar también el estudio como fuente NDI, para OBS y otros programas de la red"
+    },
+    "inspector": {
+      "title": "Propiedades",
+      "layerTab": "Capa",
+      "audioTab": "Audio",
+      "empty": "Seleccione una capa en la escena o en la lista para editarla.",
+      "label": "Nombre",
+      "camera": "Cámara",
+      "defaultCamera": "Cámara predeterminada",
+      "ndiSource": "Fuente NDI",
+      "chooseSource": "Elija una fuente",
+      "fillColor": "Color de relleno",
+      "opacity": "Opacidad",
+      "placement": "Ubicación",
+      "fit": "Ajuste",
+      "radius": "Radio de esquinas",
+      "image": "Imagen",
+      "mirror": "Reflejar",
+      "brightness": "Brillo",
+      "contrast": "Contraste",
+      "saturation": "Saturación",
+      "crop": "Recortar",
+      "crop_left": "Izquierda",
+      "crop_right": "Derecha",
+      "crop_top": "Arriba",
+      "crop_bottom": "Abajo",
+      "chroma": "Chroma key",
+      "chromaEnable": "Clave de color (pantalla verde/azul)",
+      "chromaHint": "Se elimina el color elegido; se ven las capas de detrás.",
+      "keyColor": "Color clave",
+      "similarity": "Similitud",
+      "smoothness": "Suavidad del borde",
+      "spill": "Reducción de derrame",
+      "chooseImage": "Elegir una imagen",
+      "changeImage": "Cambiar",
+      "chooseVideo": "Elegir un vídeo",
+      "fitBox": "Ajustar el marco a la imagen (sin bandas)"
+    },
+    "fit": {
+      "cover": "Rellenar",
+      "contain": "Ajustar",
+      "stretch": "Estirar"
+    },
+    "layouts": {
+      "full": "Pantalla completa",
+      "pipTopLeft": "Esquina superior izquierda",
+      "pipTopRight": "Esquina superior derecha",
+      "pipBottomLeft": "Esquina inferior izquierda",
+      "pipBottomRight": "Esquina inferior derecha",
+      "leftHalf": "Mitad izquierda",
+      "rightHalf": "Mitad derecha",
+      "sideBySideLeft": "Lado a lado — izquierda",
+      "sideBySideRight": "Lado a lado — derecha",
+      "upperThird": "Banda superior",
+      "lowerThird": "Rótulo inferior"
+    },
+    "draft": {
+      "lyrics": "Aquí aparecen las letras",
+      "captions": "Aquí aparecen los subtítulos en vivo"
+    },
+    "audio": {
+      "flowing": "Activo",
+      "presentation": "Sonido de la presentación",
+      "videos": "Sonido de videos",
+      "videosHint": "Sonido de los videos que reproduce la capa de presentación.",
+      "music": "Música de fondo",
+      "musicHint": "Música que suena en la app.",
+      "microphone": "Micrófono",
+      "input": "Entrada de audio",
+      "none": "Ninguna",
+      "level": "Nivel",
+      "gain": "Ganancia",
+      "micHint": "El micrófono nunca va a los altavoces (sin acople); solo va a la transmisión.",
+      "ndi": "Audio de la fuente NDI",
+      "ndiSource": "Fuente",
+      "ndiFormat": "Audio entrante: {{rate}} kHz, {{channels}} canales — convertido a 48 kHz estéreo",
+      "ndiNoAudio": "Todavía no llega audio de esta fuente.",
+      "syncHint": "La imagen se retrasa unos 100 ms para coincidir con el sonido."
+    },
+    "scenes": {
+      "title": "Escenas",
+      "ready": "Predefinidas",
+      "mine": "Guardadas",
+      "untitled": "Escena {{n}}",
+      "namePlaceholder": "Guardar esta escena…",
+      "save": "Guardar",
+      "delete": "Eliminar {{name}}",
+      "clear": "Vaciar la escena"
+    },
+    "views": {
+      "studio": "Estudio",
+      "live": "En directo",
+      "switcher": "Mezclador"
+    },
+    "text": {
+      "placeholder": "Título",
+      "title": "Texto",
+      "titlePlaceholder": "Título (p. ej., un nombre)",
+      "subtitlePlaceholder": "Segunda línea (opcional)",
+      "style": "Estilo",
+      "styles": {
+        "band": "Banda",
+        "box": "Caja",
+        "plain": "Simple"
+      },
+      "align": "Alineación",
+      "alignLeft": "Izquierda",
+      "alignCenter": "Centro",
+      "alignRight": "Derecha",
+      "accent": "Color de acento"
+    },
+    "sceneBar": {
+      "take": "Pasar a «{{name}}»",
+      "save": "Guardar escena",
+      "saveHint": "Guardar la escena actual como botón (las teclas 1–9 cambian)",
+      "transition": "Transición",
+      "cut": "Corte",
+      "cutHint": "Cambiar al instante",
+      "fade": "Fundido",
+      "fadeHint": "Fundido en medio segundo"
+    },
+    "capture": {
+      "title": "Cámaras y capturadoras",
+      "kind": {
+        "sdi": "SDI",
+        "hdmi": "HDMI",
+        "capture": "Captura"
+      },
+      "audioPaired": "El sonido de la tarjeta ({{name}}) es ahora el sonido del estudio.",
+      "dshowTitle": "Capturadoras mediante FFmpeg (DirectShow)",
+      "dshowList": "Listar",
+      "dshowHint": "Para tarjetas cuya imagen queda negra arriba (Blackmagic DeckLink y otros controladores WDM). Se leen con el FFmpeg incluido y un codificador H.264 por hardware.",
+      "noFfmpeg": "No se encontró FFmpeg. Configúrelo en Emisión → Transmisión en vivo.",
+      "preview": "Mostrar vista previa",
+      "format": "Formato de señal",
+      "formatAuto": "Automático (1080p30)",
+      "formatHint": "Elija el formato que envía la cámara por SDI/HDMI (p. ej. 1080p50). Una tarjeta DeckLink muestra negro si no coincide."
+    },
+    "phoneScreen": {
+      "title": "Pantalla del teléfono",
+      "intro": "Los teléfonos Android se conectan con un cable USB, sin instalar nada. Otros teléfonos (iPhone) llegan a través de un receptor de pantalla inalámbrica.",
+      "usbTitle": "Android por USB",
+      "step1": "En el teléfono: Ajustes → Acerca del teléfono → toca 7 veces \"Número de compilación\".",
+      "step2": "Ajustes → Opciones de desarrollador → activa \"Depuración USB\".",
+      "step3": "Conecta el cable y toca \"Permitir\" en el teléfono (marca \"Permitir siempre desde este ordenador\").",
+      "noPhones": "No se encontró ningún teléfono con depuración USB. Conecta el cable y sigue los pasos.",
+      "preview": "Mostrar la pantalla del teléfono",
+      "connecting": "Conectando…",
+      "errors": {
+        "authorize": "Toca \"Permitir\" en la pantalla del teléfono.",
+        "busy": "Otro programa está usando el teléfono (adb, Android Studio, scrcpy). Ciérralo y vuelve a intentarlo.",
+        "driver": "Windows no puede abrir la conexión de depuración USB del teléfono. Instala el controlador USB de Google o elige el controlador \"ADB Interface\" (WinUSB) en el Administrador de dispositivos.",
+        "server": "Falta el componente de pantalla del teléfono (scrcpy-server) en esta instalación. Reinstala la aplicación.",
+        "usb": "No se pudo iniciar el acceso USB en este ordenador.",
+        "failed": "No se pudo abrir la pantalla del teléfono:"
+      },
+      "wirelessTitle": "Pantalla inalámbrica (Miracast / AirPlay)",
+      "wirelessHint": "Active \"Proyectar en este equipo\" (Android: Enviar / Smart View) o abra una app receptora de AirPlay y elija su ventana. Si queda negra, elija la pantalla completa.",
+      "projectionSettings": "Proyectar en este equipo",
+      "chooseWindow": "Elegir ventana o pantalla",
+      "noWindows": "No se encontró ninguna ventana.",
+      "otherWays": "Además: una app de captura de pantalla NDI en el teléfono aparece en las fuentes NDI; un teléfono con adaptador HDMI a una capturadora aparece en las capturadoras."
+    },
+    "atem": {
+      "switcher": "Mezclador ATEM",
+      "address": "Dirección IP del mezclador",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "invalidAddress": "Introduce una dirección IP como 192.168.10.240 o un nombre de equipo.",
+      "autoConnect": "Conectar al abrir la aplicación",
+      "autoConnectHint": "Así los botones del panel funcionan sin abrir esta página.",
+      "usbHint": "El control por red necesita el mezclador y este equipo en la misma red. La salida USB del ATEM Mini ya aparece como cámara en el Estudio.",
+      "status": {
+        "connected": "Conectado",
+        "connecting": "Conectando",
+        "disconnected": "Sin conexión"
+      },
+      "buses": "Programa y previo",
+      "mixEffect": "Bus M/E",
+      "program": "Programa",
+      "preview": "Previo",
+      "cut": "Corte",
+      "auto": "Auto",
+      "ftb": "FTB",
+      "cameras": "Control de cámaras",
+      "camera": "Cámara",
+      "cameraN": "Cámara {{n}} · {{name}}",
+      "noCameraControl": "Este mezclador no ofrece control de cámaras Blackmagic.",
+      "cameraSilent": "Esta cámara aún no ha enviado ajustes. Responden las cámaras Blackmagic de estudio y URSA por SDI o HDMI.",
+      "iris": "Iris",
+      "autoIris": "Auto",
+      "irisOpen": "Apertura",
+      "focus": "Enfoque",
+      "autoFocus": "Auto",
+      "focusNearFar": "De cerca a lejos",
+      "whiteBalance": "Balance de blancos",
+      "autoWhiteBalance": "Auto",
+      "kelvin": "Temperatura",
+      "tint": "Matiz",
+      "gain": "Ganancia",
+      "panels": {
+        "title": "Paneles USB de Blackmagic",
+        "enable": "Usar los paneles conectados",
+        "hint": "DaVinci Resolve Speed Editor y ATEM Micro Panel por USB.",
+        "none": "No se encontró ningún panel. Conecta uno por USB.",
+        "unavailable": "Los paneles USB no se pueden usar en este equipo.",
+        "speedEditor": "Speed Editor",
+        "speedEditorMap": "CAM 1–9 toman escenas de estudio guardadas, IN / OUT y la rueda jog cambian diapositivas, STOP/PLAY siguiente diapositiva, ESC pantalla negra, CUT y DIS controlan el ATEM.",
+        "microPanel": "ATEM Micro Panel",
+        "microPanelMap": "Las filas de programa y previo, CUT y AUTO controlan el ATEM. KEY 1–4 ON toman las escenas 1–4, DSK 1 CUT / DSK 2 CUT cambian diapositivas, DSK 1 AUTO pantalla negra."
+      }
+    }
+  },
+  "liveSource": {
+    "waiting": "Esperando la imagen…"
+  },
+  "welcome": {
+    "title": "Bienvenido",
+    "subtitle": "¿Por dónde quieres empezar?",
+    "new": "Nueva presentación",
+    "open": "Abrir presentación guardada",
+    "continue": "Continuar la última presentación",
+    "noRecent": "Aún no hay presentaciones guardadas",
+    "showOnStart": "Mostrar al iniciar",
+    "skip": "Omitir",
+    "newDesc": "Empieza con una presentación en blanco.",
+    "openDesc": "Elige entre tus presentaciones guardadas o un archivo .gpres.",
+    "continueDesc": "Sigue donde lo dejaste.",
+    "keysHint": "Pulsa 1, 2 o 3 para elegir · Esc para omitir",
+    "nameLabel": "Nombre de la presentación",
+    "create": "Crear",
+    "back": "Atrás",
+    "search": "Buscar presentaciones",
+    "noMatch": "Ninguna presentación coincide con la búsqueda.",
+    "browseFile": "Abrir un archivo .gpres…",
+    "savedCount_one": "{{count}} presentación guardada",
+    "savedCount_many": "{{count}} presentaciones guardadas",
+    "savedCount_other": "{{count}} presentaciones guardadas"
+  },
+  "goLive": {
+    "button": "Salir en vivo",
+    "hint": "Inicia todo lo del plan en vivo: la imagen de la transmisión, las plataformas y la proyección.",
+    "end": "Terminar transmisión",
+    "endHint": "Haz clic dos veces para terminar la transmisión.",
+    "confirmEnd": "Haz clic otra vez para terminar",
+    "plan": "Plan en vivo",
+    "planHint": "Se elige una vez y se usa cada vez que pulsas Salir en vivo.",
+    "startStream": "Iniciar la transmisión",
+    "platforms": "Plataformas",
+    "noPlatforms": "Aún no hay plataformas.",
+    "streamSettings": "Ajustes de transmisión",
+    "startProjection": "Iniciar proyección",
+    "stopProjection": "Detener la proyección al terminar la transmisión",
+    "editPlan": "Editar plan",
+    "retry": "Reintentar",
+    "progress": "Saliendo en vivo…",
+    "progressDone": "Salir en vivo",
+    "issuesTitle": "Corrige esto antes de salir en vivo",
+    "steps": {
+      "outputStudio": "Estudio listo",
+      "outputProgram": "Imagen de transmisión lista",
+      "outputFailed": "No se pudo abrir la imagen de la transmisión",
+      "stream_one": "Transmisión iniciada en {{count}} plataforma",
+      "stream_other": "Transmisión iniciada en {{count}} plataformas",
+      "streamFailed": "La transmisión no se inició",
+      "projection": "Proyección activa",
+      "projectionFailed": "No se pudo iniciar la proyección",
+      "stream_many": "Transmisión iniciada en {{count}} plataformas"
+    },
+    "issues": {
+      "nothing": "Activa la transmisión o la proyección en el plan.",
+      "stream-unavailable": "La transmisión en vivo no está disponible aquí.",
+      "no-destinations": "Elige al menos una plataforma.",
+      "no-key": "{{name}}: falta la clave de transmisión.",
+      "ffmpeg-missing": "No se encontró ffmpeg, no se puede codificar la transmisión."
+    }
   }
 }

@@ -92,11 +92,13 @@ export async function writeGpresFile(
 ): Promise<{ embeddedCount: number; bytes: number }> {
   const data = parsePresentation(Buffer.from(content));
   validateProject(data);
-  if (!data.id) data.id = randomUUID();
+  // validateProject guarantees id is a string when present.
+  const documentId = typeof data.id === 'string' && data.id ? data.id : randomUUID();
+  data.id = documentId;
 
   // Belge tek geçişte taranır: yeniden yazılacak konumlar da burada toplanır (ikinci bir tarama gerekmez).
   const refs = new Set<string>(), external = new Set<string>();
-  const locations: { parent: any; key: any; value: string }[] = [];
+  const locations: { parent: Record<string, unknown>; key: string; value: string }[] = [];
   walkMediaStrings(data, (value, parent, key) => {
     if (isEmbeddableUrl(value) || value.startsWith('data:image/')) {
       refs.add(value);
@@ -168,7 +170,7 @@ export async function writeGpresFile(
     containerVersion: 1,
     documentSchemaVersion: 1,
     minimumReaderVersion: 1,
-    documentId: data.id,
+    documentId,
     revision: randomUUID(),
     savedAt: new Date().toISOString(),
     producer: 'Worship Presentation Assistant',

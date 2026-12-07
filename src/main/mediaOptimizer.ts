@@ -28,9 +28,9 @@ export interface OptimizerLibrary {
 }
 
 /** sharp is a native module and most sessions never optimize anything: load it on demand. */
-function loadSharp(): any {
+function loadSharp(): typeof import('sharp').default {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const sharp = require('sharp');
+  const sharp: typeof import('sharp').default = require('sharp');
   sharp.cache(false); // no open handles on files the user may want to move or delete
   return sharp;
 }
@@ -46,7 +46,7 @@ export async function optimizeLibraryImage(lib: OptimizerLibrary, ref: string): 
   if (before < IMAGE_MIN_BYTES) return null;
 
   const sharp = loadSharp();
-  const options = { failOn: 'none', limitInputPixels: 268_402_689 };
+  const options = { failOn: 'none', limitInputPixels: 268_402_689 } as const;
   const meta = await sharp(source, options).metadata();
   if (!meta.width || !meta.height || (meta.pages ?? 1) > 1) return null; // animated: leave alone
   let pipeline = sharp(source, options).rotate();

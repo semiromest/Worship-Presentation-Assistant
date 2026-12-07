@@ -72,6 +72,18 @@ export default function SlideStyleEditor({
     playSfx('success');
   };
 
+  const deletePart = (index: number) => {
+    if (parts.length <= 1) return;
+    const nextParts = parts.filter((_, idx) => idx !== index);
+    const nextActive = Math.min(index < activePart ? activePart - 1 : activePart, nextParts.length - 1);
+    updateSlideProperty(selectedSlide.id, {
+      parts: nextParts,
+      activePart: nextActive,
+      content: getSlideDisplayContent({ ...selectedSlide, parts: nextParts, activePart: nextActive }),
+    });
+    playSfx('delete');
+  };
+
   const setActivePart = (index: number) => {
     const nextPart = getPartIndex(selectedSlide, index);
     updateSlideProperty(selectedSlide.id, {
@@ -83,6 +95,13 @@ export default function SlideStyleEditor({
   const handlePartsKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     // Modified shortcuts still belong to the existing application commands.
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === 'Delete' && parts.length > 1) {
+      e.preventDefault();
+      // Keep Delete from also removing the whole slide.
+      e.stopPropagation();
+      deletePart(activePart);
+      return;
+    }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     // Consume at the ends too: the same key must never also navigate slides.
@@ -111,13 +130,14 @@ export default function SlideStyleEditor({
               className="design-parts-list space-y-1 max-h-40 overflow-y-auto outline-none"
             >
               {parts.map((part, idx) => (
+                <div key={idx} className="group relative">
                 <button
-                  key={idx}
                   data-hymn-part={idx}
                   aria-pressed={idx === activePart}
                   onClick={() => { if ((selectedSlide.activePart ?? 0) !== idx) { setActivePart(idx); playSfx('forward'); } }}
                   className={cn(
                     'w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] transition-colors',
+                    parts.length > 1 && 'pr-8',
                     idx === activePart
                       ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30'
                       : 'bg-black/20 text-white/50 border border-transparent hover:bg-white/5'
@@ -126,6 +146,20 @@ export default function SlideStyleEditor({
                   <span className="font-bold w-5 shrink-0 text-center">{idx + 1}</span>
                   <span className="truncate">{part.replace(/\n/g, ' ').substring(0, 60)}</span>
                 </button>
+                {parts.length > 1 && (
+                  <button
+                    type="button"
+                    data-hymn-part-delete={idx}
+                    tabIndex={-1}
+                    onClick={() => deletePart(idx)}
+                    aria-label={t('common.deletePart', { number: idx + 1 })}
+                    title={t('common.deletePart', { number: idx + 1 })}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-white/40 opacity-0 transition-opacity hover:bg-red-500/20 hover:text-red-300 focus-visible:opacity-100 group-hover:opacity-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                </div>
               ))}
             </div>
           )}
@@ -148,7 +182,7 @@ export default function SlideStyleEditor({
               : null);
           }}
           placeholder={t('common.slideContentPlaceholder')}
-          className={cn('block w-full h-40 bg-black/40 border border-white/10 rounded-xl p-3 text-sm resize-none focus-visible:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/30 transition-colors placeholder:text-white/20', partsMode && parts.length > 0 && 'pr-12')}
+          className={cn('block w-full h-40 bg-black/40 border border-white/10 rounded-xl p-3 text-sm resize-none focus-visible:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/30 transition-colors placeholder:text-white/45', partsMode && parts.length > 0 && 'pr-12')}
         />
         {partsMode && parts.length > 0 && (
           <ControlTooltip descriptionKey={'common.splitPartHint'}><button

@@ -1,5 +1,8 @@
 export type DisplayMode = 'follow' | 'manual' | 'stage';
 
+export const isDisplayMode = (value: unknown): value is DisplayMode =>
+  value === 'follow' || value === 'manual' || value === 'stage';
+
 export interface DisplayRect {
   x: number;
   y: number;

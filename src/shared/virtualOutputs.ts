@@ -8,12 +8,27 @@ export const NDI_PROGRAM_OUTPUT_ID = 'virtual:program';
 /** Song/text lines only on a transparent background (BGRA with alpha), for keying over cameras. */
 export const NDI_LYRICS_OUTPUT_ID = 'virtual:lyrics';
 
-export const VIRTUAL_OUTPUT_IDS: readonly string[] = [NDI_PROGRAM_OUTPUT_ID, NDI_LYRICS_OUTPUT_ID];
+/** Live speech captions only, on a transparent background (BGRA with alpha). */
+export const NDI_CAPTIONS_OUTPUT_ID = 'virtual:captions';
+/**
+ * The NDI Studio scene: cameras, received NDI sources, the presentation, lyrics and captions
+ * composed in the app as layers, with its own audio mix. Transparent wherever no layer covers it.
+ */
+export const NDI_STUDIO_OUTPUT_ID = 'virtual:studio';
+
+export const VIRTUAL_OUTPUT_IDS: readonly string[] = [NDI_PROGRAM_OUTPUT_ID, NDI_LYRICS_OUTPUT_ID, NDI_CAPTIONS_OUTPUT_ID, NDI_STUDIO_OUTPUT_ID];
+
+/** Outputs whose page is transparent and whose frames carry straight alpha. */
+export const KEYED_OUTPUT_IDS: readonly string[] = [NDI_LYRICS_OUTPUT_ID, NDI_CAPTIONS_OUTPUT_ID, NDI_STUDIO_OUTPUT_ID];
+/** Outputs that never carry sound and never own the audience audio. */
+export const SILENT_OUTPUT_IDS: readonly string[] = [NDI_LYRICS_OUTPUT_ID, NDI_CAPTIONS_OUTPUT_ID];
 
 /** Network source name per output; receivers list it as "COMPUTER (name)". */
 export const NDI_SOURCE_NAMES: Readonly<Record<string, string>> = {
   [NDI_PROGRAM_OUTPUT_ID]: 'WPA Program',
   [NDI_LYRICS_OUTPUT_ID]: 'WPA Lyrics',
+  [NDI_CAPTIONS_OUTPUT_ID]: 'WPA Captions',
+  [NDI_STUDIO_OUTPUT_ID]: 'WPA Studio',
 };
 
 /** Status of every NDI output, keyed by output id. Missing ids are idle. */

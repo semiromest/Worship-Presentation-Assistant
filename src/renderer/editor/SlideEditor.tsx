@@ -197,14 +197,15 @@ export default function SlideEditor({ slide, deck, active, onSave, onClose, onDi
   const [scope, setScope] = useState<EditScope>('active');
   // Slide whose background panel should open on the gradient designer; moving to another slide clears it.
   const [gradientRequestSlide, setGradientRequestSlide] = useState<string | null>(null);
+  const activeSlideId = activeSlide?.id;
   useEffect(() => {
-    if (active && activeSlide && consumeGradientEditorRequest(activeSlide.id)) {
-      setTab('slide'); setInspectorOpen(true); setGradientRequestSlide(activeSlide.id);
+    if (active && activeSlideId && consumeGradientEditorRequest(activeSlideId)) {
+      setTab('slide'); setInspectorOpen(true); setGradientRequestSlide(activeSlideId);
     } else {
       // Keep it for a re-run on the same slide (StrictMode runs effects twice); drop it on another slide.
-      setGradientRequestSlide((requested) => (requested === activeSlide?.id ? requested : null));
+      setGradientRequestSlide((requested) => (requested === activeSlideId ? requested : null));
     }
-  }, [active, activeSlide?.id]);
+  }, [active, activeSlideId]);
   useEffect(() => { if (gradientOnly) setTab('slide'); }, [gradientOnly]);
   const [railCollapsed, setRailCollapsed] = useState(() => {
     try {
@@ -286,9 +287,10 @@ export default function SlideEditor({ slide, deck, active, onSave, onClose, onDi
   const selectedItems = session.selectedItems;
   const primarySelected = useMemo(() => selectedItems[selectedItems.length - 1] ?? null, [selectedItems]);
 
+  const { activeId: sessionActiveId, activateSlide: activateSessionSlide } = session;
   useEffect(() => {
-    if (practice && active && slide?.items?.some(item => item.id.startsWith('practice-editor-')) && session.activeId !== slide.id) session.activateSlide(slide);
-  }, [practice, active, slide, session.activeId, session.activateSlide]);
+    if (practice && active && slide?.items?.some(item => item.id.startsWith('practice-editor-')) && sessionActiveId !== slide.id) activateSessionSlide(slide);
+  }, [practice, active, slide, sessionActiveId, activateSessionSlide]);
   useEffect(() => {
     if (practice && active && primarySelected?.id.startsWith('practice-editor-')) { setInspectorOpen(true); setTab('item'); }
   }, [practice, active, primarySelected?.id]);
@@ -2032,7 +2034,7 @@ export default function SlideEditor({ slide, deck, active, onSave, onClose, onDi
                       <MousePointer2 className="h-5 w-5 text-white/25" aria-hidden="true" />
                       <p className="text-xs font-medium text-white/70">{t('common.editorNoSelection')}</p>
                       <p className="text-[11px] leading-relaxed text-white/45">{t('common.editorNoSelectionHint')}</p>
-                      <p className="pt-2 text-[11px] leading-relaxed text-white/35">
+                      <p className="pt-2 text-[11px] leading-relaxed text-white/55">
                         {t('common.editorMultiSelect')} · {t('common.editorRailHint')}
                       </p>
                     </div>

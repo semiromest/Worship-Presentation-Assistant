@@ -13,7 +13,7 @@
  */
 
 import PptxGenJS from 'pptxgenjs';
-import type { Presentation, Slide, SlideItem } from './presentation';
+import type { ImageStyle, Presentation, Slide, SlideItem, SlideStyles, TextStyle } from './presentation';
 import { textItemInsets } from './canvasLayout';
 
 // ─── Geometry ──────────────────────────────────────────────────────────────
@@ -91,7 +91,7 @@ async function applyBackground(
   slide: Slide,
   warnings: string[],
 ): Promise<void> {
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles = (slide.styles ?? {}) as Partial<SlideStyles>;
   let bgImageAdded = false;
 
   if (styles.backgroundColor) {
@@ -141,7 +141,7 @@ async function applyBackground(
 // ─── Slide renderers ───────────────────────────────────────────────────────
 
 function addTextSlide(pptxSlide: PptxGenJS.Slide, slide: Slide): void {
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles = (slide.styles ?? {}) as Partial<SlideStyles>;
   const fontSize = Number(styles.fontSize) || 48;
   const text = transformText(String(slide.content ?? '').trim(), styles.textTransform);
 
@@ -150,7 +150,7 @@ function addTextSlide(pptxSlide: PptxGenJS.Slide, slide: Slide): void {
     y: 0,
     w: SLIDE_W,
     h: SLIDE_H,
-    align: styles.textAlign || 'center',
+    align: (styles.textAlign || 'center') as PptxGenJS.HAlign,
     valign: mapVAlign(styles.verticalAlign || 'center'),
     fontSize: fontSize * PX_TO_PT,
     bold: (styles.fontWeight || 'bold') === 'bold',
@@ -170,7 +170,7 @@ async function addImageSlide(
   slide: Slide,
   warnings: string[],
 ): Promise<void> {
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles = (slide.styles ?? {}) as Partial<SlideStyles>;
   const data = await resolveImageData(slide.mediaUrl);
   if (!data) {
     warnings.push('image slide: image could not be loaded');
@@ -241,7 +241,7 @@ async function addVideoSlide(
 }
 
 function addCountdownSlide(pptxSlide: PptxGenJS.Slide, slide: Slide): void {
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles = (slide.styles ?? {}) as Partial<SlideStyles>;
   let minutes = 0;
   let seconds = 0;
   try {
@@ -333,7 +333,7 @@ function addTextItem(
   box: { x: number; y: number; w: number; h: number; rotation: number },
   warnings: string[],
 ): void {
-  const ts = (item.textStyles ?? {}) as Record<string, any>;
+  const ts = (item.textStyles ?? {}) as Partial<TextStyle>;
   const fontSize = Number(ts.fontSize) || 32;
   const inset = textItemInsets(ts.insetPercent, box.w, box.h, ITEM_PAD);
   const hasContent = Boolean(item.content?.trim());
@@ -414,7 +414,7 @@ async function addImageItem(
   box: { x: number; y: number; w: number; h: number; rotation: number },
   warnings: string[],
 ): Promise<void> {
-  const imgStyles = (item.imageStyles ?? {}) as Record<string, any>;
+  const imgStyles = (item.imageStyles ?? {}) as Partial<ImageStyle>;
   const data = await resolveImageData(item.mediaUrl);
   if (!data) {
     warnings.push('item: image could not be loaded');

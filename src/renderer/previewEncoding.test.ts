@@ -15,6 +15,7 @@ test('asynchronous read errors and synchronous reader failures reject and releas
       let reader: { onload: unknown; onerror: (() => void) | null; onabort: unknown };
       Object.defineProperty(globalThis, 'FileReader', { configurable: true, value: class {
         onload = null; onerror = null; onabort = null;
+        // eslint-disable-next-line @typescript-eslint/no-this-alias -- the fake records its own instance
         constructor() { reader = this; }
         readAsDataURL() { if (mode === 'throw') throw new Error('Reader failed'); queueMicrotask(() => reader.onerror?.()); }
       } });

@@ -5,14 +5,15 @@ import { AnimatedGradientBackground } from './components/AnimatedGradientBackgro
 import { VideoOverlayLayer } from './components/VideoOverlayLayer';
 import { SlideImage } from './components/SlideImage';
 import { loadGoogleFont, slideFonts } from './fontLoader';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Slide } from './types';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { Slide, SlideStyles } from './types';
 import { getSlideDisplayContent } from '../shared/slideContent';
 import { cn } from './utils';
 import { resolveCanvasSource } from './canvasSource';
 import { SLIDE_REFERENCE_WIDTH, ANIM_MAP } from './constants';
 import CountdownRenderer from './CountdownRenderer';
 import ScreenCaptureRenderer from './ScreenCaptureRenderer';
+import LiveSourceRenderer from './live/LiveSourceRenderer';
 import CaptionsRenderer from './components/CaptionsRenderer';
 import { useTranslation } from 'react-i18next';
 import { WatermarkOverlay } from './components/WatermarkOverlay';
@@ -342,7 +343,7 @@ export const LivePreview = memo(({ slide, size = 'preview', volume = 1, muted = 
     }
 
     if (slide.type === 'image') {
-      const s = (slide.styles || {}) as Record<string, any>;
+      const s: Partial<SlideStyles> = slide.styles || {};
       const cssFilter = [
         s.imageBrightness !== 1 && s.imageBrightness !== undefined ? `brightness(${s.imageBrightness})` : null,
         s.imageContrast !== 1 && s.imageContrast !== undefined ? `contrast(${s.imageContrast})` : null,
@@ -410,12 +411,16 @@ export const LivePreview = memo(({ slide, size = 'preview', volume = 1, muted = 
     if (slide.type === 'screen') {
       return (
         <div className="bg-black flex items-center justify-center relative" style={{ width: `${width}px`, height: `${height}px` }}>
-          <ScreenCaptureRenderer
-            sourceId={slide.mediaUrl}
-            sourceName={slide.content}
-            volume={volume}
-            muted={muted}
-          />
+          {slide.liveSource ? (
+            <LiveSourceRenderer source={slide.liveSource} fit={slide.styles?.objectFit ?? 'contain'} volume={volume} muted={muted} />
+          ) : (
+            <ScreenCaptureRenderer
+              sourceId={slide.mediaUrl}
+              sourceName={slide.content}
+              volume={volume}
+              muted={muted}
+            />
+          )}
           <WatermarkOverlay slide={slide!} config={wmConfig} />
         </div>
       );
@@ -439,13 +444,13 @@ export const LivePreview = memo(({ slide, size = 'preview', volume = 1, muted = 
       );
     }
 
-    const styles = (slide.styles || {}) as Record<string, any>;
+    const styles: Partial<SlideStyles> = slide.styles || {};
     const displayContent = getSlideDisplayContent(slide);
     const hymnCredit = formatHymnCredit(slide.group);
     const fontSize = styles.fontSize || 48;
-    const fontWeight = (styles as any).fontWeight || 'bold';
-    const textAlign = (styles as any).textAlign || 'center';
-    const verticalAlign = (styles as any).verticalAlign || 'center';
+    const fontWeight = styles.fontWeight || 'bold';
+    const textAlign = styles.textAlign || 'center';
+    const verticalAlign = styles.verticalAlign || 'center';
     const alignItemsMap: Record<string, string> = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
     const textLayer = (content: string) => (
       <p data-gradient-text="" className="whitespace-pre-wrap leading-snug relative z-10" style={{
@@ -468,7 +473,7 @@ export const LivePreview = memo(({ slide, size = 'preview', volume = 1, muted = 
           backgroundColor: styles.backgroundColor ?? '#000',
           backgroundImage: styles.backgroundImage ? `url(${resolveCanvasSource(styles.backgroundImage, false).url})` : undefined,
           backgroundSize: 'cover', backgroundPosition: 'center',
-          textAlign: textAlign as any,
+          textAlign: textAlign as CSSProperties['textAlign'],
           alignItems: alignItemsMap[verticalAlign] || 'center',
           justifyContent: 'center',
         }}

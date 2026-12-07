@@ -28,6 +28,8 @@ import {
   type ThumbSlideData,
 } from '../../shared/thumbnailConfig';
 import { getSlideDisplayContent } from '../../shared/slideContent';
+import { exhaustive } from '../../shared/exhaustive';
+import type { SlideStyles, TextStyle } from '../../shared/presentation';
 
 type HeavyRequest =
   | { id: number; type: 'import-pptx'; payload: { filePath: string; mediaDir: string } }
@@ -138,6 +140,7 @@ async function handle(req: HeavyRequest): Promise<unknown> {
     case 'generate-thumbnail':
       return thumbnailLimit(async () => { await registerThumbnailFonts(req.payload.slide); return generateThumbnail(req.payload.slide); });
     default:
+      exhaustive(req);
       throw new Error(`Unknown heavy request type: ${(req as { type: string }).type}`);
   }
 }
@@ -224,7 +227,7 @@ function applyTextTransform(text: string, transform: unknown): string {
 }
 
 async function renderTextSlide(ctx: Ctx, slide: ThumbSlideData, W: number, H: number): Promise<boolean> {
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles = (slide.styles ?? {}) as Partial<SlideStyles>;
 
   if (styles.backgroundImage) {
     const bg = await loadImageFromSource(styles.backgroundImage);
@@ -293,7 +296,7 @@ async function renderLoopSlide(ctx: Ctx, slide: ThumbSlideData, W: number, H: nu
 }
 
 function drawItemText(ctx: Ctx, item: ThumbItem, x: number, y: number, iw: number, ih: number, baseScale: number): boolean {
-  const ts = (item.textStyles ?? {}) as Record<string, any>;
+  const ts = (item.textStyles ?? {}) as Partial<TextStyle>;
   const fontSize = Math.max(4, (ts.fontSize || 32) * baseScale);
   const lineHeight = (ts.lineHeight ?? 1.25) * fontSize;
   const inset = textItemInsets(ts.insetPercent, iw, ih, 8 * baseScale);

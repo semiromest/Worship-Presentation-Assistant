@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { getTemplates, type SlideTemplate } from './templates';
+import { getTemplates } from './templates';
 
 const tplNameKeys: Record<string, string> = {
   'title-only': 'common.templateTitleOnly',

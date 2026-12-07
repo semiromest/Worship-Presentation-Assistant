@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSttStore, refreshSttStatus } from '../state/useSttStore';
 import { createPcmNode } from '../audio/pcmProcessor';
-import type { SttErrorCode, SttEvent } from '../../shared/stt';
+import type { SttErrorCode } from '../../shared/stt';
+import { exhaustive } from '../../shared/exhaustive';
 
 // ─── Real-time STT + translation (renderer side) ────────────────────────────
 // - Captures the microphone in the renderer and streams 16 kHz mono PCM
@@ -119,8 +120,7 @@ export function useStt() {
   // Initial state + event subscription (runs in BOTH windows).
   useEffect(() => {
     void refreshSttStatus();
-    const unsubscribe = window.electronAPI?.onSttEvent?.((raw: unknown) => {
-      const event = raw as SttEvent;
+    const unsubscribe = window.electronAPI?.onSttEvent?.((event) => {
       const store = useSttStore.getState();
 
       switch (event.type) {
@@ -158,6 +158,8 @@ export function useStt() {
           cleanupMic();
           break;
         }
+        default:
+          exhaustive(event);
       }
     });
     return () => {

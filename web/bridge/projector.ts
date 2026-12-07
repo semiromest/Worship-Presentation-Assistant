@@ -6,7 +6,7 @@
 // (re)loads, and per-output frames for follow/manual/stage modes.
 import type { DisplayInfo, ProjectorOutputStatus } from '../../src/shared/displays';
 import { chooseDefaultOutputDisplay, compareDisplays } from '../../src/shared/displays';
-import { mergeProjectorSnapshot } from '../../src/shared/projectorSnapshot';
+import { mergeProjectorSnapshot, type ProjectorFrame } from '../../src/shared/projectorSnapshot';
 import { emit } from './events';
 import { notify } from './dialogs';
 
@@ -14,15 +14,15 @@ type Message =
   | { type: 'ready'; displayId: string; token?: string }
   | { type: 'unload'; displayId: string }
   | { type: 'key'; displayId: string; action: string; value?: unknown }
-  | { type: 'update'; displayId: string; frame: Record<string, any> };
+  | { type: 'update'; displayId: string; frame: ProjectorFrame };
 
 interface Output {
   displayId: string;
   win: Window;
   ready: boolean;
   token?: string;
-  lastFrame?: Record<string, any>;
-  pending: Record<string, any> | null;
+  lastFrame?: ProjectorFrame;
+  pending: ProjectorFrame | null;
 }
 
 const params = new URLSearchParams(location.search);
@@ -72,7 +72,7 @@ let displays: DisplayInfo[] = fallbackDisplays();
 
 async function adoptScreenDetails(): Promise<void> {
   if (!supportsScreens || screenDetails) return;
-  screenDetails = await (window as any).getScreenDetails() as ScreenDetails;
+  screenDetails = await (window as unknown as { getScreenDetails: () => Promise<ScreenDetails> }).getScreenDetails() as ScreenDetails;
   const refresh = () => { displays = detailedDisplays(screenDetails!); emit('displays-changed', displays); emitStatus(); };
   screenDetails.addEventListener('screenschange', refresh);
   refresh();
@@ -140,12 +140,12 @@ async function prepareScreens(): Promise<boolean> {
   return true;
 }
 
-export async function openOutput(requestedDisplayId?: string, initialData?: any): Promise<boolean> {
+export async function openOutput(requestedDisplayId?: string, initialData?: ProjectorFrame): Promise<boolean> {
   if (!(await prepareScreens())) return false;
   return openOutputNow(requestedDisplayId, initialData);
 }
 
-function openOutputNow(requestedDisplayId?: string, initialData?: any): boolean {
+function openOutputNow(requestedDisplayId?: string, initialData?: ProjectorFrame): boolean {
   const display = resolveDisplay(requestedDisplayId);
   if (!display) return false;
   const displayId = display.id;
@@ -184,7 +184,7 @@ export function closeOutput(displayId: string): boolean {
   return true;
 }
 
-export async function toggleOutput(initialData?: any, requestedDisplayId?: string): Promise<boolean> {
+export async function toggleOutput(initialData?: ProjectorFrame, requestedDisplayId?: string): Promise<boolean> {
   const display = resolveDisplay(requestedDisplayId);
   const current = display && outputs.get(display.id);
   if (current && !current.win.closed) { current.win.close(); return false; }
@@ -195,8 +195,8 @@ export async function toggleOutput(initialData?: any, requestedDisplayId?: strin
 
 export function updateOutputs(data: unknown): boolean {
   if (!data || typeof data !== 'object') return false;
-  const payload = data as Record<string, any>;
-  const frames = payload.outputs && typeof payload.outputs === 'object' ? payload.outputs as Record<string, any> : null;
+  const payload = data as ProjectorFrame;
+  const frames = payload.outputs && typeof payload.outputs === 'object' ? payload.outputs as Record<string, Record<string, unknown> | undefined> : null;
   const base = { ...payload };
   delete base.outputs;
   for (const output of outputs.values()) {
@@ -275,7 +275,7 @@ export function downloadPolicyFile(): void {
 
 const OUTPUT_ID = params.get('displayId') ?? '';
 
-export function onOutputUpdate(callback: (frame: any) => void): () => void {
+export function onOutputUpdate(callback: (frame: ProjectorFrame) => void): () => void {
   const listener = ({ data }: MessageEvent<Message>) => {
     if (data?.type === 'update' && data.displayId === OUTPUT_ID) callback(data.frame);
   };

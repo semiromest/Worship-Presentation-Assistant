@@ -14,10 +14,27 @@ interface HelloAoTranslation {
   completeTranslationApiLink: string;
 }
 
+type HelloAoVerseContentPart =
+  | string
+  | { text?: string; poem?: number; wordsOfJesus?: boolean; noteId?: number; lineBreak?: boolean; paragraph?: string };
+
 interface HelloAoVerseContentItem {
-  type: 'verse' | 'heading' | 'line_break';
+  type: 'verse' | 'heading' | 'line_break' | 'hebrew_subtitle';
   number?: number;
-  content?: (string | { noteId?: number; lineBreak?: boolean })[];
+  content?: HelloAoVerseContentPart[];
+}
+
+// Adjacent formatted parts often carry no separating whitespace ("him," + "Verily").
+// Add a space unless the next part opens with closing punctuation or the script
+// doesn't use spaces between words (CJK, Thai).
+const NO_SPACE_BEFORE = /^[,.;:!?)\]}’”»›、。，．：；！？）」』】〉》]/;
+const NO_SPACE_SCRIPT = /[\u3000-\u9fff\uac00-\ud7af\u0e00-\u0e7f\uff00-\uffef]/;
+function needsSpace(prev: string, next: string): boolean {
+  if (NO_SPACE_BEFORE.test(next)) return false;
+  const last = prev.slice(-1);
+  if (/[([{‘“«‹]/.test(last)) return false;
+  if (NO_SPACE_SCRIPT.test(last) && NO_SPACE_SCRIPT.test(next[0])) return false;
+  return true;
 }
 
 interface HelloAoChapterWrapper {
@@ -145,12 +162,19 @@ class HelloAoApi {
     };
   }
 
-  private extractVerseText(content?: (string | { noteId?: number; lineBreak?: boolean })[]): string {
+  // Verse parts are plain strings or formatted objects ({ text, poem?, wordsOfJesus? }),
+  // with { noteId } footnote markers and { lineBreak } splits in between. Since API
+  // v1.16.0 verses are split at paragraph markers, so much of the text lives in objects.
+  private extractVerseText(content?: HelloAoVerseContentPart[]): string {
     if (!content) return '';
-    return content
-      .filter((item): item is string => typeof item === 'string')
-      .join('')
-      .trim();
+    let result = '';
+    for (const item of content) {
+      const piece = typeof item === 'string' ? item : (item.text ?? '');
+      if (!piece) continue;
+      if (result && !/\s$/.test(result) && !/^\s/.test(piece) && needsSpace(result, piece)) result += ' ';
+      result += piece;
+    }
+    return result.replace(/\s+/g, ' ').trim();
   }
 
   private async fetchWithTimeout(url: string): Promise<Response> {

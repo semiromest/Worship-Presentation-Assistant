@@ -37,7 +37,7 @@ export async function finishSttSession(session: { finish(): Promise<void>; close
   let canceled = false;
   try {
     await Promise.race([
-      ready.then(() => { if (!canceled) return session.finish(); }),
+      ready.then(() => (canceled ? undefined : session.finish())),
       new Promise<void>(resolve => { timer = setTimeout(resolve, timeoutMs); }),
     ]);
   } catch { /* A connecting or failed session still needs close(). */ }

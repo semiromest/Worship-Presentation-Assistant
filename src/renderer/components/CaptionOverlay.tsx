@@ -80,6 +80,25 @@ export function CaptionOverlayView({ blocks, config, visible }: CaptionOverlayVi
   );
 }
 
+/**
+ * Live captions on their own, ignoring the overlay's on/off switch: the NDI Captions output and the
+ * studio captions layer exist only to carry them. Style and source still follow the overlay settings.
+ */
+export function LiveCaptions() {
+  const config = useCaptionOverlayStore(s => s.config);
+  const state = useSttStore(useShallow(selectCaptionState));
+  const blocks = useMemo(() => captionOverlayBlocks(state, config.source), [state, config.source]);
+  const signature = blocks.map(b => b.text).join('\n');
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    setStale(false);
+    if (!signature || config.hideAfterSeconds <= 0) return;
+    const timer = setTimeout(() => setStale(true), config.hideAfterSeconds * 1000);
+    return () => clearTimeout(timer);
+  }, [signature, config.hideAfterSeconds]);
+  return <CaptionOverlayView blocks={blocks} config={config} visible={!stale && !!signature} />;
+}
+
 /** Live subtitles over whatever slide is on air, driven by the STT store. */
 function CaptionOverlay({ slide }: { slide: Slide | undefined }) {
   const config = useCaptionOverlayStore(s => s.config);

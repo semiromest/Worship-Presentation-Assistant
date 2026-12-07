@@ -151,8 +151,8 @@
     "moreColumns": "Bir sırada daha fazla slayt göstererek sunumun daha geniş bir bölümünü görün.",
     "gallery": "Kaydettiğiniz fotoğraf, video ve gradyanları seçili metin slaytlarının arka planına uygulayın.",
     "templates": "Bağımsız kaydettiğiniz hazır slaytları tüm metin ve medyalarıyla sunuma ekleyin.",
-    "startLive": "Seçili slaytı yayın ekranında göstererek yayını başlatın.",
-    "stopLive": "Yayın ekranını kapatarak yayını durdurun.",
+    "startLive": "Seçili slaytı yansıtma ekranında göstererek yansıtmayı başlatın.",
+    "stopLive": "Yansıtma ekranını kapatarak yansıtmayı durdurun.",
     "inspector": "Seçili slaytın içerik ve görünüm araçlarının bulunduğu sağ paneli açın veya kapatın."
   },
   "slideLibrary": {
@@ -266,7 +266,8 @@
     "calendar": "Takvim",
     "settings": "Ayarlar",
     "autosaves": "Otomatik Yedekler",
-    "sidebarLabel": "Ana Navigasyon"
+    "sidebarLabel": "Ana Navigasyon",
+    "ndi": "Yayın"
   },
   "common": {
     "imageTranslateBulkTitle": "Görsellerdeki yazıları çevir",
@@ -467,9 +468,9 @@
     "moveSelectedDown": "Seçili Slaytları Aşağı Taşı",
     "deleteSelected": "Seçili Slaytları Sil",
     "duplicateSelected": "Seçili Slaytları Kopyala",
-    "startBroadcast": "Canlı Yayın",
-    "stopBroadcast": "Yayını Durdur",
-    "livePreview": "Canlı Yayın Önizleme",
+    "startBroadcast": "Yansıtmayı Başlat",
+    "stopBroadcast": "Yansıtmayı Durdur",
+    "livePreview": "Canlı Önizleme",
     "navigation": "Navigasyon",
     "prevSlide": "Önceki Slayt (←, K, PageUp)",
     "nextSlide": "Sonraki Slayt (→, Space, J, PageDown)",
@@ -842,9 +843,9 @@
       "moveDown": "Aşağı taşı",
       "mute": "Sesi Kapat",
       "unmute": "Sesi Aç",
-      "broadcast": "Canlı Yayın",
+      "broadcast": "Yansıtma",
       "blackScreen": "Siyah ekran aç/kapa",
-      "closeBroadcast": "Yayını kapat",
+      "closeBroadcast": "Yansıtmayı kapat",
       "tabIntro": "Sekmeler",
       "tabPresentations": "Sunumları kaydetme, yükleme ve PowerPoint içe aktarma",
       "tabSlides": "Slayt listesi, düzenleme ve sağ panel",
@@ -1154,7 +1155,7 @@
     "sttMicDeviceFallback": "Mikrofon {{index}}",
     "sttInputDeviceUnavailable": "Cihaz kullanılamıyor",
     "sttInputDeviceHint": "Seçilen kaynak, oturum başlatıldığında kullanılır.",
-    "sttBroadcastEndCaptionsPrompt": "Canlı yayın kapatıldı ancak altyazı hâlâ açık. Altyazıyı da kapatmak ister misiniz?",
+    "sttBroadcastEndCaptionsPrompt": "Yansıtma kapatıldı ancak altyazı hâlâ açık. Altyazıyı da kapatmak ister misiniz?",
     "sttKeepCaptions": "Altyazı açık kalsın",
     "sttOpenSettings": "Ayarları aç",
     "sttError": "Bir hata oluştu.",
@@ -1203,7 +1204,7 @@
     "sttShareNetworkChanged": "Ağ değişti — yeni QR kodunu tarayın.",
     "sttShareHint": "Aynı Wi-Fi ağındaki telefonlar tarayabilir.",
     "screenShareTitle": "Telefonla İzleme",
-    "screenShareDesc": "İzleyiciler Canlı Yayın'daki slaytı telefonunda tam ekran izler.",
+    "screenShareDesc": "İzleyiciler yansıtılan slaytı telefonlarında tam ekran izler.",
     "screenShareStart": "Telefon Yayınını Başlat",
     "screenShareStop": "Telefon Yayınını Durdur",
     "screenShareQrAlt": "Canlı yayın izleme QR kodu — telefonunuzla tarayın",
@@ -1355,7 +1356,19 @@
     "sttAddLanguage": "Dil ekle",
     "sttSuggestedLanguages": "Önerilen",
     "sttAllLanguages": "Tüm diller",
-    "sttLangLockedShort": "Yayın sırasında kilitli"
+    "sttLangLockedShort": "Yayın sırasında kilitli",
+    "deletePart": "{{number}}. parçayı sil",
+    "remoteDiagPhoneRequests": "Telefondan gelen istekler",
+    "remoteDiagPhoneScriptError": "Telefonda sayfa hatası",
+    "remoteDiagPhoneUnauthorized": "Telefonun erişim anahtarı",
+    "remoteDiagPhoneSocket": "Telefonun canlı bağlantısı",
+    "remoteDiagIphoneTitle": "iPhone için olası nedenler",
+    "remoteDiagIphone1": "iPhone ile bilgisayar aynı Wi-Fi ağında olmalı; misafir ağlar cihazları birbirinden ayırır.",
+    "remoteDiagIphone2": "Ayarlar > Hücresel > Wi-Fi Yardımı'nı kapatın; internetsiz Wi-Fi'da iPhone mobil veriye geçip bilgisayara ulaşamaz.",
+    "remoteDiagIphone3": "iPhone'da iCloud Özel Geçiş (Private Relay) ve VPN profillerini kapatın.",
+    "remoteDiagIphone4": "QR kodunu Kamera ile okutup bağlantıyı Safari'de açın; uygulama içi tarayıcılar ve içerik engelleyiciler bağlantıyı kesebilir.",
+    "remoteDiagIphone5": "Kilit Modu açıksa veya iOS çok eskiyse sayfa çalışmayabilir; iOS'u güncelleyin.",
+    "remoteDiagIphone6": "Eski bir yer işaretini değil, uygulamadaki güncel QR kodunu kullanın; eşleştirme sıfırlandıysa eski bağlantılar reddedilir."
   },
   "warnings": {
     "minSlides": "En az 1 slayt kalmalı!",
@@ -1593,6 +1606,10 @@
           "title": "Altyazı ve çeviri",
           "description": "Konuşma tanıma ve çeviri tercihlerini düzenleyin."
         },
+        "ai": {
+          "title": "Yapay zekâ bağlantısı",
+          "description": "Claude veya Codex ile slayt hazırlayın."
+        },
         "autosave": {
           "title": "Depolama ve yedekleme",
           "description": "Otomatik kayıtları, saklama süresini, medya depolamayı ve optimizasyonu yönetin."
@@ -1607,6 +1624,7 @@
         }
       },
       "keywords": {
+        "ai-connection": "yapay zeka ai mcp claude codex chatgpt bağlantı slayt",
         "phone-server": "telefon kumanda uzaktan kontrol qr kod sunucu açılış ağ paylaşım",
         "support": "destek bağış sponsorluk kreosus github hakkında",
         "language": "arayüz dil türkçe english",
@@ -1645,7 +1663,8 @@
     "appearancePreview": "Yerleşim önizlemesi",
     "appearancePreviewHint": "Gerçek slayt çizimi orantılı küçültülür. Konum ve boyut değişiklikleri burada hemen görünür; sunumunuza örnek içerik eklenmez.",
     "appearancePreviewSample": "Örnek logo ve dört satırlık ilahi gösterilir. Logo yüklerseniz önizlemede kendi logonuz kullanılır.",
-    "nextSlidePreviewDesc": "Canlı önizlemenin altında sıradaki slaytı gösterir; tek tıkla yayına alınır."
+    "nextSlidePreviewDesc": "Canlı önizlemenin altında sıradaki slaytı gösterir; tek tıkla yayına alınır.",
+    "recentMusic": "Son çalınanlar"
   },
   "stage": {
     "next": "Sırada",
@@ -1698,24 +1717,28 @@
   "library": {
     "tools": "Sunum işlemleri",
     "powerPoint": "PowerPoint",
-    "saveFile": "Dosyaya Kaydet",
+    "saveFile": "Sunum dosyası (.gpres)",
     "subtitle": "İbadet sunumunu hazırla, çalışmanı kaydet ve sunumlarını bul.",
     "current": "Üzerinde çalışılan sunum",
     "slideCount": "{{count}} slayt",
-    "saved": "Kayıtlı Sunumlara kaydedildi",
-    "unsaved": "Kayıtlı Sunumlara kaydedilmemiş değişiklikler",
+    "saved": "Tüm değişiklikler kaydedildi",
+    "unsaved": "Kaydedilmemiş değişiklikler var",
     "backupOn": "Otomatik yedekleme açık",
     "backupOff": "Otomatik yedekleme kapalı",
     "backupAt": "Son yedek: {{time}}",
     "continueEditing": "Slaytları Düzenle",
-    "save": "Kayıtlı Sunumlara Kaydet",
+    "save": "Kaydet",
     "fileTools": "Dosya ve PowerPoint İşlemleri",
     "saveFailed": "Kaydedilemedi. Sunumunuz açık duruyor; tekrar deneyin.",
     "operationFailed": "İşlem tamamlanamadı. Tekrar deneyin.",
     "nameExists": "Bu adla bir sunum zaten var. Başka bir ad seçin.",
     "confirmOverwrite": "Kayıtlı “{{name}}” sunumunun üzerine mevcut sunum kaydedilsin mi?",
     "confirmNew": "Yeni sunum açılsın mı? Mevcut çalışmanı korumak için önce kütüphaneye kaydet.",
-    "importPdf": "PDF içe aktar"
+    "importPdf": "PDF dosyası",
+    "export": "Dışa aktar",
+    "exportPptx": "PowerPoint (.pptx)",
+    "import": "İçe aktar",
+    "importPptxFile": "PowerPoint dosyası (.pptx)"
   },
   "sections": {
     "includeSelectedSlides": "Seçili slaytları yeni bölüme taşı ({{count}})",
@@ -1780,7 +1803,7 @@
     "announcements": "Duyurular"
   },
   "outputStatus": {
-    "presentation": "Sunum",
+    "presentation": "Yansıtma",
     "stage": "Sahne",
     "blackout": "Karartma",
     "on": "Açık",
@@ -1903,7 +1926,7 @@
       },
       "presentations": {
         "title": "Kütüphaneye kaydet",
-        "body": "Sunumlar sayfasında “Üzerinde çalışılan sunum” alanındaki Kütüphaneye Kaydet düğmesini kullanın. Bu görev Dosyaya Kaydet işlemini değil, alıştırma kütüphanesine kaydı tamamlar."
+        "body": "Sunumlar sayfasında “Üzerinde çalışılan sunum” alanındaki Kaydet düğmesini kullanın. Bu görev Dışa aktar menüsünü değil, alıştırma kütüphanesine kaydı tamamlar."
       },
       "hymns": {
         "title": "İlahiler",
@@ -1956,7 +1979,7 @@
       },
       "presentations": {
         "title": "Sunumlar",
-        "body": "Üstte yeni sunum, dosya, yedek, Drive ve PowerPoint işlemleri bir arada. Altındaki “Üzerinde çalışılan sunum” alanında açık sunumun adını ve kayıt durumunu görebilir, slaytlarını düzenleyebilirsin."
+        "body": "Üstte yeni sunum ve dosyadan açma düğmeleri, İçe aktar menüsü (Drive, Google Slides, PowerPoint, PDF) ve otomatik yedekler var. Altındaki “Üzerinde çalışılan sunum” alanında açık sunumun adını ve kayıt durumunu görebilir, slaytlarını düzenleyebilirsin."
       },
       "sidebar": {
         "title": "Uygulamada gezinme",
@@ -2096,7 +2119,7 @@
       },
       "save": {
         "title": "Sunumunu kütüphaneye kaydet",
-        "body": "“Üzerinde çalışılan sunum” alanındaki mavi “Kütüphaneye Kaydet” düğmesine tıkla. “Dosyaya Kaydet” ayrı bir işlemdir. Bu alıştırmada yalnızca alıştırma kütüphanesine kayıt yapılır; gerçek sunumların etkilenmez."
+        "body": "“Üzerinde çalışılan sunum” alanındaki mavi “Kaydet” düğmesine tıkla. “Dışa aktar” menüsü sunumun bir kopyasını dosya olarak kaydeder ve ayrı bir işlemdir. Bu alıştırmada yalnızca alıştırma kütüphanesine kayıt yapılır; gerçek sunumların etkilenmez."
       },
       "add-result": {
         "title": "İlk slaytın hazır!",
@@ -2440,6 +2463,49 @@
     "doneTitle": "Temizlendi",
     "ok": "Tamam"
   },
+  "aiConnection": {
+    "title": "Yapay zekâ bağlantısı (MCP)",
+    "description": "Bu bilgisayardaki Claude veya Codex açık sunuma slayt ekleyebilir. API anahtarı gerekmez.",
+    "off": "Kapalı",
+    "waiting": "Açık. Claude veya Codex henüz bağlanmadı.",
+    "connected": "Açık. Son bağlanan: {{client}}",
+    "portInUse": "Bağlantı başlatılamadı: gereken portu başka bir program kullanıyor. Uygulamanın başka bir kopyası açıksa kapatıp yeniden deneyin.",
+    "startFailed": "Bağlantı başlatılamadı.",
+    "retry": "Yeniden dene",
+    "changeFailed": "Ayar kaydedilemedi. Yeniden deneyin.",
+    "privacy": "Açıkken bu bilgisayardaki diğer programlar da sunumu ve kütüphaneyi okuyup slayt ekleyebilir. Claude veya Codex’in okuduğu içerik, onu sunan şirkete gönderilir. Operatör notları paylaşılmaz. Yayına alma, silme ve düzenleme yapılamaz; bir ekran, NDI çıkışı veya canlı paylaşım açıkken slayt eklenemez.",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "claudeCodeHint": "Terminalde çalışan Claude.",
+    "codexHint": "Codex CLI, IDE eklentisi ve ChatGPT masaüstü uygulaması.",
+    "exampleTitle": "Örnek istek",
+    "exampleHint": "Bağlandıktan sonra Claude veya Codex’e şunu yazabilirsiniz. Eklenen her şey tek bir geri alma ile kaldırılır.",
+    "example": "Romalılar 3:1-5 anlatacağım ve Umudumu Rabbe ilahisi olacak. Başlangıca şablonu ekle, sunumun sonuna 5 dakikalık geri sayım koy.",
+    "chooseTitle": "Hangi uygulamayı kullanıyorsunuz?",
+    "chooseHint": "“Bağla” düğmesine basın, kurulumu uygulama yapsın. Seçtiğiniz uygulamanın diğer ayarları değişmez.",
+    "refresh": "Yenile",
+    "checking": "Uygulamalar aranıyor…",
+    "checkFailed": "Uygulamalar kontrol edilemedi. Yeniden deneyin.",
+    "notFound": "Bulunamadı",
+    "notConnected": "Bağlı değil",
+    "ready": "Hazır",
+    "signInNeeded": "Giriş gerekli",
+    "download": "İndir",
+    "connect": "Bağla",
+    "disconnect": "Bağlantıyı kaldır",
+    "signIn": "Giriş yap",
+    "open": "Aç",
+    "desktopHint": "Claude masaüstü uygulaması: Sohbet ve Code sekmesi. Çoğu kişi için en kolay seçenek.",
+    "desktopNext": "Son adım: Claude’dan tamamen çıkın ve yeniden açın. Windows’ta saatin yanındaki Claude simgesine sağ tıklayıp “Çıkış”ı seçin; yalnızca pencereyi kapatmak yetmez. Sonra isteğinizi yeni bir sohbete yazın.",
+    "claudeCodeNext": "“Aç” düğmesine basın ve isteğinizi yazın. Claude Code zaten açıksa kapatıp yeniden açın.",
+    "codexNext": "Codex’i veya ChatGPT masaüstü uygulamasını kapatıp yeniden açın, sonra isteğinizi yazın.",
+    "signInHint": "“Giriş yap” düğmesi resmî giriş penceresini açar. Bu uygulama şifrenizi veya hesap bilgilerinizi görmez.",
+    "signInWaiting": "Açılan pencerede ve tarayıcıda girişi tamamlayıp buraya dönün. Durum kendiliğinden güncellenir.",
+    "errorNotFound": "{{app}} bulunamadı. Kurulu olduğundan emin olun, bir kez açın ve “Yenile”ye basın.",
+    "errorConfig": "{{app}} ayar dosyası güvenle değiştirilemedi, bu yüzden dosyaya dokunulmadı. Dosyada bir yazım hatası olabilir.",
+    "errorServer": "Bağlantı başlatılamadı. Yukarıdaki hata mesajına bakın.",
+    "errorFailed": "İşlem tamamlanamadı. {{app}} uygulamasını kapatıp yeniden deneyin."
+  },
   "remoteServer": {
     "resetTitle": "Eşleşmiş telefonlar",
     "resetHint": "Bu QR kodunu okutan telefonlar, uygulama yeniden başlasa da bağlı kalır.",
@@ -2595,21 +2661,130 @@
   "broadcast": {
     "title": "Yayın ve NDI",
     "short": "Yayın",
-    "hint": "Canlı sunumu ağınızdaki yayın programlarına gönderin",
     "ndiProgram": "NDI Program",
-    "ndiProgramHint": "Seyircinin gördüğü tam görüntüyü sesiyle birlikte (videolar ve arka plan müziği) aynı ağdaki OBS, vMix ve diğer NDI alıcılarına NDI kaynağı olarak gönderir.",
-    "start": "Başlat",
-    "stop": "Durdur",
-    "sourceName": "Kaynak",
     "receivers": "Alıcılar",
     "onProgram": "YAYINDA",
     "onPreview": "ÖNİZLEME",
-    "dropped": "Düşen kare",
     "starting": "Başlatılıyor…",
     "unavailable": "Bu bilgisayarda NDI kullanılamıyor: {{error}}",
-    "receiverHint": "Henüz alıcı yok. OBS'te \"NDI Source\" ekleyin (DistroAV eklentisi) ya da NDI Studio Monitor'ü açın.",
     "ndiLyrics": "NDI Sözler",
-    "ndiLyricsHint": "Yalnızca şarkı ve metin satırlarını şeffaf arka planla gönderir; OBS veya vMix'te kameranın üstüne konur. Medya slaytlarında ve karartmada hiçbir şey göstermez."
+    "ndiCaptions": "NDI Altyazı",
+    "ndiStudio": "NDI Stüdyo",
+    "openStudio": "Yayın sayfasını aç",
+    "ndiOutputs": "NDI çıkışları"
+  },
+  "liveStream": {
+    "title": "Platformlara canlı yayın",
+    "settings": "Canlı yayın ayarları",
+    "addFirst": "YouTube, Facebook, Instagram ya da RTMP sunucusu ekleyin",
+    "noKeyShort": "anahtar yok",
+    "start": "Yayını başlat",
+    "startMany": "{{n}} platformda yayını başlat",
+    "stop": "Yayını bitir",
+    "confirmStop": "Bitirmek için tekrar tıklayın",
+    "starting": "Başlatılıyor…",
+    "loadFailed": "Canlı yayın ayarları yüklenemedi.",
+    "retryLoad": "Tekrar dene",
+    "slowEncoder": "Kodlayıcı yetişemiyor: 720p'yi ya da daha düşük bit hızını seçin.",
+    "state": {
+      "connecting": "BAĞLANIYOR",
+      "live": "YAYINDA",
+      "reconnecting": "YENİDEN BAĞLANIYOR",
+      "retryIn": "{{seconds}} sn SONRA",
+      "error": "HATA"
+    },
+    "errors": {
+      "auth": "Platform yayın anahtarını kabul etmedi ya da anahtarın süresi doldu. Yeni anahtarı kopyalayıp yeniden kaydedin.",
+      "network": "Sunucuya ulaşılamadı. İnternet bağlantısını kontrol edin; yeniden deneniyor.",
+      "tls": "Güvenli bağlantı (RTMPS) kurulamadı. Bilgisayarın saatini kontrol edin ya da yeniden deneyin.",
+      "protocol": "Sunucu bir RTMP sunucusu gibi yanıt vermedi. Sunucu adresini kontrol edin.",
+      "encoder": "Çalışan bir H.264 kodlayıcı bulunamadı. Ekran kartı sürücüsünü güncelleyin ya da başka bir kodlayıcı seçin.",
+      "ffmpeg-missing": "ffmpeg bulunamadı. Canlı yayın ayarlarından ffmpeg.exe'yi seçin.",
+      "no-key": "Açık her hedefin bir yayın anahtarı olmalı.",
+      "no-picture": "Görüntü kaynağı kapandığı için yayın bitti.",
+      "unknown": "Yayın beklenmedik şekilde durdu."
+    },
+    "platform": {
+      "youtube": "YouTube",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitch": "Twitch",
+      "kick": "Kick",
+      "tiktok": "TikTok",
+      "vimeo": "Vimeo",
+      "custom": "Diğer (RTMP)"
+    },
+    "platformHint": {
+      "youtube": "YouTube Studio → Canlı yayın başlat → Yayın: yayın anahtarını kopyalayın. Sunucuyu değiştirmeyin.",
+      "facebook": "Facebook Live Producer → Yayın yazılımı: yayın anahtarını kopyalayın (kalıcı anahtar tekrar kullanılabilir).",
+      "instagram": "Yalnızca profesyonel hesaplar. Bilgisayarda instagram.com → Oluştur → Canlı: sunucuyu ve anahtarı kopyalayın. Anahtar o sayfa kapanınca geçersiz olur.",
+      "twitch": "Twitch Yayıncı Paneli → Ayarlar → Yayın: birincil yayın anahtarını kopyalayın. Sunucuyu değiştirmeyin.",
+      "kick": "Kick Yayıncı Paneli → Kanal → Yayın URL’si ve Anahtarı: hem sunucuyu (rtmps://…) hem anahtarı kopyalayın.",
+      "tiktok": "Yalnızca CANLI yayın izni olan hesaplar. TikTok LIVE Producer: sunucu URL’sini ve yayın anahtarını kopyalayın. Dikey gider.",
+      "vimeo": "Vimeo → Canlı etkinlikler → etkinliğiniz → Yayın ayarları: yayın anahtarını (Vimeo başka bir sunucu gösteriyorsa onu da) kopyalayın.",
+      "custom": "RTMP veya RTMPS kabul eden her sunucu (Restream, X, LinkedIn, kendi sunucunuz)."
+    },
+    "platformLabel": "Platform",
+    "name": "Ad (isteğe bağlı)",
+    "server": "Sunucu",
+    "serverRtmps": "Bu platform yalnızca rtmps:// adreslerini kabul eder.",
+    "serverInvalid": "rtmp:// ya da rtmps:// ile başlayan bir adres girin.",
+    "key": "Yayın anahtarı",
+    "keyKeep": "Kayıtlı — korumak için boş bırakın",
+    "keyPlaceholder": "Yayın anahtarını yapıştırın",
+    "showKey": "Anahtarı göster",
+    "hideKey": "Anahtarı gizle",
+    "keyInvalid": "Anahtar boşluk içeremez.",
+    "whereKey": "Anahtarı nereden bulurum?",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "saveFailed": "Kaydedilemedi. Sunucuyu ve anahtarı kontrol edin.",
+    "destinations": "Hedefler",
+    "test": "Dene",
+    "testing": "Deneniyor…",
+    "testHint": "Sunucunun anahtarı kabul ettiğini görmek için 4 saniyelik siyah görüntü gönderir",
+    "testOk": "Sunucu anahtarı kabul etti.",
+    "edit": "Düzenle",
+    "remove": "Kaldır",
+    "removeConfirm": "\"{{name}}\" ve yayın anahtarı kaldırılsın mı?",
+    "addDestination": "Hedef ekle",
+    "keysSessionOnly": "Bu bilgisayar kayıtlı anahtarları şifreleyemiyor; anahtarlar yalnızca uygulama kapanana kadar tutulur.",
+    "keysPrivate": "Anahtarlar işletim sistemi tarafından şifrelenir; bir daha gösterilmez ve kayıtlara yazılmaz.",
+    "picture": "Görüntü ve ses",
+    "source": "Kaynak",
+    "sourceProgram": "Program (seyircinin gördüğü)",
+    "sourceStudio": "NDI Stüdyo sahnesi",
+    "quality": "Kalite",
+    "bitrate": "Video bit hızı (kbps)",
+    "encoder": "Kodlayıcı",
+    "encoderAuto": "Otomatik ({{name}})",
+    "upload": "Yükleme ≈ {{mbps}} Mbps",
+    "encoders": {
+      "h264_nvenc": "NVIDIA NVENC",
+      "h264_qsv": "Intel Quick Sync",
+      "h264_amf": "AMD AMF",
+      "h264_mf": "Windows Media Foundation",
+      "h264_videotoolbox": "Apple VideoToolbox",
+      "libopenh264": "OpenH264 (yazılım)",
+      "libx264": "x264 (yazılım)"
+    },
+    "verticalBadgeHint": "Dikey (9:16) görüntüyü alır",
+    "vertical": "Dikey görüntü (9:16)",
+    "verticalHint": "YouTube Shorts gibi dikey canlı yayınlar için. Aynı görüntüden bir kez daha kodlanır.",
+    "verticalHintInstagram": "Instagram canlı yayını dikey gösterir; bunu açık bırakın.",
+    "instagramLandscape": "Instagram yatay görüntüyü küçük, üstte ve altta geniş bantlarla gösterir.",
+    "verticalLayout": "Dikey görüntü ({{size}})",
+    "layouts": {
+      "blur": "Bulanık arka plan",
+      "fit": "Siyah bant",
+      "crop": "Ortadan kırp"
+    },
+    "layoutHints": {
+      "blur": "Slaytın tamamı ortada, kendi bulanık kopyasının üstünde. Hiçbir şey kesilmez.",
+      "fit": "Slaytın tamamı ortada, üstü ve altı siyah. Hiçbir şey kesilmez.",
+      "crop": "Görüntünün yalnızca ortası ekranı doldurur: slaytların ve sözlerin kenarları kesilir. Kamera görüntüsüne uygundur."
+    },
+    "uploadHint": "Her hedef ayrı bir kopya gönderir."
   },
   "liveOverlays": {
     "saveDraft": "Yayına almadan kaydet",
@@ -2634,5 +2809,409 @@
     "speakerNamePlaceholder": "ör. Pastör Daniel Reyes",
     "speakerTitle": "Unvan (isteğe bağlı)",
     "speakerTitlePlaceholder": "ör. Baş Pastör · Grace Kilisesi"
+  },
+  "ndiStudio": {
+    "title": "Yayın",
+    "desktopOnly": "Yayın sayfası (stüdyo, NDI, canlı yayın ve switcher kontrolü) yalnızca masaüstü uygulamasında kullanılabilir.",
+    "dismiss": "Kapat",
+    "status": {
+      "ready": "NDI {{version}} hazır",
+      "readyShort": "NDI hazır",
+      "unavailable": "NDI kullanılamıyor"
+    },
+    "outputs": {
+      "receivers": "Alıcı: {{n}}",
+      "program": {
+        "title": "Program"
+      },
+      "lyrics": {
+        "title": "Sözler (şeffaf)"
+      },
+      "captions": {
+        "title": "Canlı altyazı (şeffaf)"
+      },
+      "studio": {
+        "title": "Stüdyo sahnesi"
+      }
+    },
+    "scenarios": {
+      "applied": "\"{{name}}\" uygulandı. Çıkış ağda yayında.",
+      "needs_camera": "Bu kurulum için bir kamera bağlayın ve erişime izin verin.",
+      "needs_ndi": "Ağda henüz başka bir NDI kaynağı bulunamadı.",
+      "cameraLyrics": {
+        "title": "Kamera + sözler (uygulamada)",
+        "desc": "USB/capture kamerayı uygulama alır, sözleri ve altyazıyı üstüne koyar, mikrofonla birlikte tek kaynak yapar."
+      },
+      "presentationPip": {
+        "title": "Sunum + köşede konuşmacı",
+        "desc": "Sunum tam ekran, konuşmacı kamerası köşede yuvarlatılmış bir pencerede (resim içinde resim)."
+      },
+      "ndiRelay": {
+        "title": "NDI kameraya söz ekle",
+        "desc": "Ağdaki bir NDI kaynağını (PTZ kamera, telefon kamerası, başka bir bilgisayar) alır, sözleri ekler, sesini de taşır."
+      },
+      "overlayPack": {
+        "title": "Tek şeffaf katman paketi",
+        "desc": "Sözler ve altyazı tek bir şeffaf katmanda."
+      },
+      "greenScreen": {
+        "title": "Yeşil perde (chroma key)",
+        "desc": "Yeşil fon önündeki kişi yeşili silinerek sunumun önüne yerleşir. Ton ve yumuşaklık ayarlanabilir."
+      }
+    },
+    "kind": {
+      "camera": "Kamera",
+      "ndi": "NDI kaynağı",
+      "presentation": "Sunum",
+      "lyrics": "Sözler",
+      "captions": "Canlı altyazı",
+      "color": "Renk / karartma",
+      "phone": "Telefon kamerası",
+      "image": "Resim",
+      "video": "Video",
+      "text": "Yazı",
+      "screen": "Pencere / telefon ekranı"
+    },
+    "sources": {
+      "title": "Kaynaklar",
+      "cameras": "Kameralar",
+      "refresh": "Yenile",
+      "allowDevices": "Kamera ve mikrofon adlarını görmek için erişime izin ver",
+      "noCameras": "Kamera bulunamadı.",
+      "network": "Ağdaki NDI kaynakları",
+      "searching": "Aranıyor",
+      "noNdi": "Ağda NDI kaynağı yok.",
+      "unavailable": "NDI alıcı başlatılamadı: {{error}}",
+      "retry": "Tekrar dene",
+      "thisApp": "Bu uygulama",
+      "add": "Sahneye ekle",
+      "addTitle": "Ekle",
+      "imageHint": "Logo, görsel veya arka plan. Dosyaları monitöre de sürükleyebilirsiniz.",
+      "noNdiHint": "NDI kaynakları aynı ağda olmalı; güvenlik duvarında özel ağlarda NDI'a izin verin.",
+      "scan": "Ağı 30 saniye tara",
+      "scanShort": "Ara",
+      "stopScan": "Aramayı durdur",
+      "scanHeld": "Sahne bu tür bir kaynak kullandığı için aranıyor",
+      "scanPrompt": "Kaynak bulmak için Ara'ya basın.",
+      "videoHint": "Sessiz, döngüde oynayan bir video (arka plan, geri sayım)",
+      "addSlide": "Sunuma slayt olarak ekle",
+      "slideAdded": "\"{{name}}\" sunuma canlı slayt olarak eklendi."
+    },
+    "phones": {
+      "title": "Telefon kameraları",
+      "none": "Telefonda Framecast'ı açıp Ara'ya basın.",
+      "addressPlaceholder": "Telefon adresi (192.168.1.20)",
+      "addAddress": "Ekle",
+      "offline": "Bağlanamıyor, yeniden deneniyor"
+    },
+    "monitor": {
+      "label": "Stüdyo sahnesi; katmanları sürükleyerek taşıyın, köşelerden boyutlandırın",
+      "emptyTitle": "Sahne boş",
+      "emptyHint": "Soldan bir kaynak ekleyin ya da buraya resim sürükleyin.",
+      "live": "Canlı",
+      "waiting": "Bekleniyor",
+      "draft": "Taslak önizleme",
+      "snap": "Hizalama",
+      "keys": "Oklar: taşı (Shift: hızlı, Alt: ince) · Del: sil · Ctrl+D: çoğalt · Shift+köşe: oranı koru · 1–9: kayıtlı sahneye geç",
+      "dropOnlyImages": "Yalnızca resim dosyaları bırakılabilir.",
+      "safeArea": "Kılavuz",
+      "safeAreaHint": "Güvenli alanlar ve merkez: yazıları iç çerçevede tutun"
+    },
+    "layers": {
+      "title": "Katmanlar",
+      "empty": "Henüz katman yok.",
+      "hide": "Gizle",
+      "show": "Göster",
+      "forward": "Öne getir",
+      "backward": "Arkaya gönder",
+      "duplicate": "Çoğalt",
+      "remove": "Kaldır",
+      "full": "Sahne en fazla katman sayısına ulaştı.",
+      "lock": "Kilitle (monitörde taşınamaz)",
+      "unlock": "Kilidi aç"
+    },
+    "studio": {
+      "start": "Stüdyoyu başlat",
+      "stop": "Stüdyoyu durdur",
+      "background": "Zemin",
+      "transparent": "Şeffaf",
+      "color": "Renk",
+      "transparentHint": "Boş alanlar şeffaf gönderilir.",
+      "ndi": "NDI",
+      "ndiHint": "Stüdyoyu NDI kaynağı olarak da gönder; OBS gibi programlar ağdan alabilir"
+    },
+    "inspector": {
+      "title": "Özellikler",
+      "layerTab": "Katman",
+      "audioTab": "Ses",
+      "empty": "Düzenlemek için sahnede ya da listede bir katman seçin.",
+      "label": "Ad",
+      "camera": "Kamera",
+      "defaultCamera": "Varsayılan kamera",
+      "ndiSource": "NDI kaynağı",
+      "chooseSource": "Kaynak seçin",
+      "fillColor": "Dolgu rengi",
+      "opacity": "Opaklık",
+      "placement": "Yerleşim",
+      "fit": "Sığdırma",
+      "radius": "Köşe yuvarlaklığı",
+      "image": "Görüntü",
+      "mirror": "Aynala",
+      "brightness": "Parlaklık",
+      "contrast": "Kontrast",
+      "saturation": "Doygunluk",
+      "crop": "Kırp",
+      "crop_left": "Sol",
+      "crop_right": "Sağ",
+      "crop_top": "Üst",
+      "crop_bottom": "Alt",
+      "chroma": "Chroma key",
+      "chromaEnable": "Renk anahtarı (yeşil/mavi perde)",
+      "chromaHint": "Seçilen renk silinir; arkadaki katmanlar görünür.",
+      "keyColor": "Anahtar rengi",
+      "similarity": "Benzerlik",
+      "smoothness": "Kenar yumuşaklığı",
+      "spill": "Renk taşması azaltma",
+      "chooseImage": "Resim seçin",
+      "changeImage": "Değiştir",
+      "chooseVideo": "Video seç",
+      "fitBox": "Kutuyu görüntüye uydur (siyah bant yok)"
+    },
+    "fit": {
+      "cover": "Doldur",
+      "contain": "Sığdır",
+      "stretch": "Uzat"
+    },
+    "layouts": {
+      "full": "Tam ekran",
+      "pipTopLeft": "Sol üst köşe",
+      "pipTopRight": "Sağ üst köşe",
+      "pipBottomLeft": "Sol alt köşe",
+      "pipBottomRight": "Sağ alt köşe",
+      "leftHalf": "Sol yarı",
+      "rightHalf": "Sağ yarı",
+      "sideBySideLeft": "Yan yana — sol",
+      "sideBySideRight": "Yan yana — sağ",
+      "upperThird": "Üst bant",
+      "lowerThird": "Alt bant"
+    },
+    "draft": {
+      "lyrics": "Şarkı sözleri burada görünür",
+      "captions": "Canlı altyazı burada görünür"
+    },
+    "audio": {
+      "flowing": "Akıyor",
+      "presentation": "Sunum sesi",
+      "videos": "Video sesleri",
+      "videosHint": "Sunum katmanında oynayan videoların sesi.",
+      "music": "Arka plan müziği",
+      "musicHint": "Uygulamada çalan müzik.",
+      "microphone": "Mikrofon",
+      "input": "Ses girişi",
+      "none": "Yok",
+      "level": "Seviye",
+      "gain": "Kazanç",
+      "micHint": "Mikrofon hoparlöre verilmez (geri besleme olmaz); yalnızca yayına gider.",
+      "ndi": "NDI kaynağının sesi",
+      "ndiSource": "Kaynak",
+      "ndiFormat": "Gelen ses: {{rate}} kHz, {{channels}} kanal — 48 kHz stereoya çevrilir",
+      "ndiNoAudio": "Bu kaynaktan henüz ses gelmiyor.",
+      "syncHint": "Görüntü sesle eşleşmesi için yaklaşık 100 ms geciktirilir."
+    },
+    "scenes": {
+      "title": "Sahneler",
+      "ready": "Hazır",
+      "mine": "Kayıtlı",
+      "untitled": "Sahne {{n}}",
+      "namePlaceholder": "Bu sahneyi kaydet…",
+      "save": "Kaydet",
+      "delete": "{{name}} sahnesini sil",
+      "clear": "Sahneyi temizle"
+    },
+    "views": {
+      "studio": "Stüdyo",
+      "live": "Canlı yayın",
+      "switcher": "Mikser"
+    },
+    "text": {
+      "placeholder": "Başlık",
+      "title": "Yazı",
+      "titlePlaceholder": "Başlık (ör. bir isim)",
+      "subtitlePlaceholder": "İkinci satır (isteğe bağlı)",
+      "style": "Stil",
+      "styles": {
+        "band": "Bant",
+        "box": "Kutu",
+        "plain": "Sade"
+      },
+      "align": "Hizalama",
+      "alignLeft": "Sola",
+      "alignCenter": "Ortaya",
+      "alignRight": "Sağa",
+      "accent": "Vurgu rengi"
+    },
+    "sceneBar": {
+      "take": "“{{name}}” sahnesine geç",
+      "save": "Sahneyi kaydet",
+      "saveHint": "Şu anki sahneyi düğme olarak kaydet (1–9 tuşlarıyla geçilir)",
+      "transition": "Geçiş",
+      "cut": "Kes",
+      "cutHint": "Anında geç",
+      "fade": "Geçiş",
+      "fadeHint": "Yarım saniyede yumuşak geçiş"
+    },
+    "capture": {
+      "title": "Kameralar ve yakalama kartları",
+      "kind": {
+        "sdi": "SDI",
+        "hdmi": "HDMI",
+        "capture": "Yakalama"
+      },
+      "audioPaired": "Kartın sesi ({{name}}) stüdyo sesi olarak seçildi.",
+      "dshowTitle": "FFmpeg ile yakalama kartları (DirectShow)",
+      "dshowList": "Listele",
+      "dshowHint": "Yukarıda görüntüsü siyah kalan kartlar için (Blackmagic DeckLink ve diğer WDM sürücüleri). Uygulamadaki FFmpeg ve donanım H.264 kodlayıcısıyla okunur.",
+      "noFfmpeg": "FFmpeg bulunamadı. Yayın → Canlı yayın bölümünden kurun.",
+      "preview": "Önizlemeyi göster",
+      "format": "Sinyal formatı",
+      "formatAuto": "Otomatik (1080p30)",
+      "formatHint": "Kameranın SDI/HDMI üzerinden gönderdiği formatı seçin (ör. 1080p50). DeckLink kartı format uymazsa siyah gösterir."
+    },
+    "phoneScreen": {
+      "title": "Telefon ekranı",
+      "intro": "Android telefonlar USB kabloyla bağlanır, hiçbir şey kurmanız gerekmez. Diğer telefonlar (iPhone) kablosuz ekran alıcısıyla gelir.",
+      "usbTitle": "USB ile Android",
+      "step1": "Telefonda: Ayarlar → Telefon hakkında → \"Yapım numarası\"na 7 kez dokunun.",
+      "step2": "Ayarlar → Geliştirici seçenekleri → \"USB hata ayıklama\"yı açın.",
+      "step3": "Kabloyu takın ve telefonda \"İzin ver\"e dokunun (\"Bu bilgisayardan her zaman izin ver\" işaretli olsun).",
+      "noPhones": "USB hata ayıklaması açık telefon bulunamadı. Kabloyu takın ve adımları izleyin.",
+      "preview": "Telefon ekranını göster",
+      "connecting": "Bağlanıyor…",
+      "errors": {
+        "authorize": "Telefon ekranında \"İzin ver\"e dokunun.",
+        "busy": "Telefonu başka bir program kullanıyor (adb, Android Studio, scrcpy). Kapatıp yeniden deneyin.",
+        "driver": "Windows telefonun USB hata ayıklama bağlantısını açamıyor. Telefon için Google USB sürücüsünü kurun ya da Aygıt Yöneticisi'nde \"ADB Interface\" (WinUSB) sürücüsünü seçin.",
+        "server": "Telefon ekranı bileşeni (scrcpy-server) bu kurulumda yok. Uygulamayı yeniden kurun.",
+        "usb": "Bu bilgisayarda USB erişimi başlatılamadı.",
+        "failed": "Telefon ekranı açılamadı:"
+      },
+      "wirelessTitle": "Kablosuz ekran (Miracast / AirPlay)",
+      "wirelessHint": "\"Bu bilgisayara yansıtma\"yı açın (Android: Yayınla / Smart View) ya da bir AirPlay alıcı uygulaması açın, sonra penceresini seçin. Pencere siyah kalırsa tüm ekranı seçin.",
+      "projectionSettings": "Bu bilgisayara yansıtma",
+      "chooseWindow": "Pencere veya ekran seç",
+      "noWindows": "Pencere bulunamadı.",
+      "otherWays": "Ayrıca: telefondaki bir NDI ekran yakalama uygulaması NDI kaynaklarında görünür; HDMI adaptörüyle yakalama kartına bağlanan telefon yakalama kartlarında görünür."
+    },
+    "atem": {
+      "switcher": "ATEM mikser",
+      "address": "Mikser IP adresi",
+      "connect": "Bağlan",
+      "disconnect": "Bağlantıyı kes",
+      "invalidAddress": "192.168.10.240 gibi bir IP adresi ya da cihaz adı girin.",
+      "autoConnect": "Uygulama açılınca bağlan",
+      "autoConnectHint": "Panel tuşları bu sayfa açılmadan da çalışır.",
+      "usbHint": "Ağ üzerinden kontrol için mikser ile bu bilgisayar aynı ağda olmalı. ATEM Mini USB çıkışı Stüdyo’da zaten kamera olarak görünür.",
+      "status": {
+        "connected": "Bağlı",
+        "connecting": "Bağlanıyor",
+        "disconnected": "Bağlı değil"
+      },
+      "buses": "Program ve önizleme",
+      "mixEffect": "Mix efekt",
+      "program": "Program",
+      "preview": "Önizleme",
+      "cut": "Kes",
+      "auto": "Oto",
+      "ftb": "Karart",
+      "cameras": "Kamera kontrolü",
+      "camera": "Kamera",
+      "cameraN": "Kamera {{n}} · {{name}}",
+      "noCameraControl": "Bu mikser Blackmagic kamera kontrolü sunmuyor.",
+      "cameraSilent": "Bu kamera henüz ayar bildirmedi. SDI ya da HDMI ile bağlı Blackmagic stüdyo ve URSA kameraları yanıt verir.",
+      "iris": "İris",
+      "autoIris": "Oto",
+      "irisOpen": "Açıklık",
+      "focus": "Odak",
+      "autoFocus": "Oto",
+      "focusNearFar": "Yakından uzağa",
+      "whiteBalance": "Beyaz dengesi",
+      "autoWhiteBalance": "Oto",
+      "kelvin": "Sıcaklık",
+      "tint": "Ton",
+      "gain": "Kazanç",
+      "panels": {
+        "title": "Blackmagic USB panelleri",
+        "enable": "Bağlı panelleri kullan",
+        "hint": "USB ile bağlı DaVinci Resolve Speed Editor ve ATEM Micro Panel.",
+        "none": "Panel bulunamadı. USB ile bir panel takın.",
+        "unavailable": "USB panelleri bu bilgisayarda kullanılamıyor.",
+        "speedEditor": "Speed Editor",
+        "speedEditorMap": "CAM 1–9 kayıtlı stüdyo sahnelerini alır, IN / OUT ve jog tekeri slaytları değiştirir, STOP/PLAY sonraki slayt, ESC karartma, CUT ve DIS ATEM’i yönetir.",
+        "microPanel": "ATEM Micro Panel",
+        "microPanelMap": "Program ve önizleme sıraları, CUT ve AUTO ATEM’i yönetir. KEY 1–4 ON stüdyo sahneleri 1–4’ü alır, DSK 1 CUT / DSK 2 CUT slayt değiştirir, DSK 1 AUTO karartma."
+      }
+    }
+  },
+  "liveSource": {
+    "waiting": "Görüntü bekleniyor…"
+  },
+  "welcome": {
+    "title": "Hoş geldiniz",
+    "subtitle": "Nereden başlamak istersiniz?",
+    "new": "Yeni sunum",
+    "open": "Kayıtlı sunum aç",
+    "continue": "Son sunumdan devam et",
+    "noRecent": "Henüz kayıtlı sunum yok",
+    "showOnStart": "Açılışta göster",
+    "skip": "Geç",
+    "newDesc": "Boş bir sunumla başlayın.",
+    "openDesc": "Kayıtlı sunumlarınızdan ya da bir .gpres dosyasından seçin.",
+    "continueDesc": "Kaldığınız yerden devam edin.",
+    "keysHint": "Seçmek için 1, 2 veya 3 · Geçmek için Esc",
+    "nameLabel": "Sunum adı",
+    "create": "Oluştur",
+    "back": "Geri",
+    "search": "Sunum ara",
+    "noMatch": "Bu aramaya uyan sunum yok.",
+    "browseFile": ".gpres dosyası aç…",
+    "savedCount_one": "{{count}} kayıtlı sunum",
+    "savedCount_other": "{{count}} kayıtlı sunum"
+  },
+  "goLive": {
+    "button": "Yayına Geç",
+    "hint": "Yayın planındaki her şeyi başlatır: yayın görüntüsü, platformlar ve yansıtma.",
+    "end": "Yayını Bitir",
+    "endHint": "Canlı yayını bitirmek için iki kez basın.",
+    "confirmEnd": "Bitirmek için tekrar bas",
+    "plan": "Yayın planı",
+    "planHint": "Bir kez seçilir, her \"Yayına Geç\"te kullanılır.",
+    "startStream": "Canlı yayını başlat",
+    "platforms": "Platformlar",
+    "noPlatforms": "Henüz platform eklenmedi.",
+    "streamSettings": "Yayın ayarları",
+    "startProjection": "Yansıtmayı başlat",
+    "stopProjection": "Yayın bitince yansıtmayı da durdur",
+    "editPlan": "Planı düzenle",
+    "retry": "Tekrar dene",
+    "progress": "Yayına geçiliyor…",
+    "progressDone": "Yayına geç",
+    "issuesTitle": "Yayına geçmeden önce bunları düzeltin",
+    "steps": {
+      "outputStudio": "Stüdyo hazır",
+      "outputProgram": "Yayın görüntüsü hazır",
+      "outputFailed": "Yayın görüntüsü açılamadı",
+      "stream_one": "Yayın {{count}} platformda başladı",
+      "stream_other": "Yayın {{count}} platformda başladı",
+      "streamFailed": "Yayın başlamadı",
+      "projection": "Yansıtma açık",
+      "projectionFailed": "Yansıtma başlatılamadı"
+    },
+    "issues": {
+      "nothing": "Planda canlı yayını ya da yansıtmayı açın.",
+      "stream-unavailable": "Canlı yayın burada kullanılamıyor.",
+      "no-destinations": "En az bir platform seçin.",
+      "no-key": "{{name}}: yayın anahtarı girilmemiş.",
+      "ffmpeg-missing": "ffmpeg bulunamadı, yayın kodlanamaz."
+    }
   }
 }

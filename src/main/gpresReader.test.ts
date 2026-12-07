@@ -23,7 +23,7 @@ test('disk and Buffer inputs validate CRC and produce identical content-addresse
   const a = await readGpres(bytes, path.join(dir, 'a'));
   const b = await readGpres(file, path.join(dir, 'b'));
   assert.deepEqual(a, b);
-  const name = a.data.slides[0].mediaUrl.split('/').pop();
+  const name = String(a.data.slides[0].mediaUrl).split('/').pop()!;
   assert.equal(await fs.readFile(path.join(dir, 'a', name), 'utf8'), 'media bytes');
   assert.equal(a.mediaCount, 1);
 }));

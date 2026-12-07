@@ -16,14 +16,14 @@ import { PerfBuffer, defaultPerfEnabled, type PerfSnapshot, type MainPerfSnapsho
 // NOTE: this module must NOT import useStore — useStore → utils → perf would
 // form a circular import. The store is passed in from main.tsx instead.
 
-interface PerfStoreLike {
-  setState: (...args: any[]) => void;
+interface PerfStoreLike<A extends unknown[]> {
+  setState: (...args: A) => void;
 }
 
 export const rendererPerf = new PerfBuffer('renderer');
 rendererPerf.enabled = defaultPerfEnabled();
 
-export function initRendererPerf(store: PerfStoreLike): void {
+export function initRendererPerf<A extends unknown[]>(store: PerfStoreLike<A>): void {
   if (!rendererPerf.enabled) {
     (window as unknown as Record<string, unknown>).__perf = {
       enabled: false,
@@ -36,7 +36,7 @@ export function initRendererPerf(store: PerfStoreLike): void {
 
   // Store update timing (dispatchUndo, setLiveIndex, ... — includes reducer).
   const origSetState = store.setState.bind(store);
-  store.setState = (...args: any[]) => {
+  store.setState = (...args: A) => {
     const t0 = performance.now();
     try {
       return origSetState(...args);

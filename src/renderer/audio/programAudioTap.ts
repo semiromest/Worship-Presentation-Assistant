@@ -1,6 +1,6 @@
 import workletUrl from './programAudioWorklet.ts?worker&url';
 
-export type ProgramAudioSource = 'video' | 'music';
+export type ProgramAudioSource = 'video' | 'music' | 'mic';
 
 /**
  * Captures media elements for the NDI Program audio without touching how they play locally.
@@ -131,5 +131,52 @@ export class ProgramAudioTap {
     if (this.node) this.node.port.onmessage = null;
     void this.ctx?.close().catch(() => {});
     this.ctx = this.bus = this.node = null;
+  }
+}
+
+/**
+ * NDI Studio microphone: a live input stream (microphone, audio interface, camera mic) feeds the
+ * studio audio mix through the same 20 ms worklet. It is never connected to the speakers.
+ */
+export class StreamAudioTap {
+  private ctx: AudioContext | null = null;
+  private node: AudioWorkletNode | null = null;
+  private gainNode: GainNode | null = null;
+  private stopped = false;
+
+  constructor(private readonly source: ProgramAudioSource, private readonly send: (source: ProgramAudioSource, block: Float32Array) => void) {}
+
+  async start(stream: MediaStream, gain: number): Promise<void> {
+    const ctx = new AudioContext({ sampleRate: 48_000, latencyHint: 'interactive' });
+    this.ctx = ctx;
+    await ctx.audioWorklet.addModule(workletUrl);
+    if (this.stopped) { void ctx.close(); return; }
+    const node = new AudioWorkletNode(ctx, 'program-audio-tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit' });
+    node.port.onmessage = (event: MessageEvent<Float32Array>) => this.send(this.source, event.data);
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = gain;
+    // Mono microphones are spread to both channels by the explicit 2-channel input.
+    ctx.createMediaStreamSource(stream).connect(gainNode).connect(node);
+    const silent = ctx.createGain();
+    silent.gain.value = 0;
+    node.connect(silent).connect(ctx.destination);
+    if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+    this.node = node;
+    this.gainNode = gainNode;
+  }
+
+  setGain(gain: number): void {
+    const ctx = this.ctx, param = this.gainNode?.gain;
+    if (!ctx || !param) return;
+    param.cancelScheduledValues(ctx.currentTime);
+    param.setValueAtTime(param.value, ctx.currentTime);
+    param.linearRampToValueAtTime(gain, ctx.currentTime + 0.03);
+  }
+
+  stop(): void {
+    this.stopped = true;
+    if (this.node) this.node.port.onmessage = null;
+    void this.ctx?.close().catch(() => {});
+    this.ctx = this.node = this.gainNode = null;
   }
 }

@@ -8,7 +8,7 @@ export interface ReadingEntry {
   text: string;
   numbers: number[];
   records: readonly Verse[];
-  evidence?: 'source-range' | 'verified-rule';
+  evidence?: 'source-range' | 'verified-rule' | 'empty-followers';
   ruleId?: string;
   verificationUrl?: string;
   issue?: 'empty' | 'unsupported' | 'conflict';
@@ -27,7 +27,19 @@ export interface ReferenceResolution {
   unsupported: string[];
 }
 
-const RULE_VERSION = 1;
+const RULE_VERSION = 2;
+
+// Verses most modern translations omit for text-critical reasons. Sources leave these
+// empty too, so an empty record here is an omission, not part of a combined verse.
+// Keys are `book:chapter:verse` with canonical book numbers (Matthew = 40).
+const OMITTED_VERSES = new Set([
+  '40:17:21', '40:18:11', '40:23:14',
+  '41:7:16', '41:9:44', '41:9:46', '41:11:26', '41:15:28',
+  '42:17:36', '42:23:17',
+  '43:5:4',
+  '44:8:37', '44:15:34', '44:24:7', '44:28:29',
+  '45:16:24',
+]);
 const cache = new WeakMap<Chapter, Map<string, ChapterReading>>();
 const comparable = (text: string) => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
 
@@ -92,6 +104,27 @@ export function getChapterReading(
       head.verificationUrl = verified.provenance;
       entries.splice(entries.indexOf(tail), 1);
     }
+  }
+  // Many sources print a combined verse (5–6) as text on 5 followed by an empty 6.
+  // A verse with text absorbs the empty records directly after it, in number order.
+  // Leading empty records have no owner and stay visible as missing text.
+  for (let index = 0; index < entries.length; index++) {
+    const head = entries[index];
+    if (head.issue || !head.numbers.length) continue;
+    let end = index + 1;
+    while (end < entries.length) {
+      const next = entries[end];
+      const expected = (end === index + 1 ? head.numbers.at(-1)! : entries[end - 1].numbers[0]) + 1;
+      if (next.issue !== 'empty' || next.numbers.length !== 1 || next.numbers[0] !== expected) break;
+      if (OMITTED_VERSES.has(`${book.number}:${chapter.number}:${expected}`)) break;
+      end++;
+    }
+    if (end === index + 1) continue;
+    const absorbed = entries.splice(index + 1, end - index - 1);
+    head.numbers = [...head.numbers, ...absorbed.map((entry) => entry.numbers[0])];
+    head.number = `${head.numbers[0]}–${head.numbers.at(-1)}`;
+    head.records = [...head.records, ...absorbed.flatMap((entry) => entry.records)];
+    head.evidence ??= 'empty-followers';
   }
   const owners = new Map<number, ReadingEntry[]>();
   for (const entry of entries) {

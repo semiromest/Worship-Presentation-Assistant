@@ -1,11 +1,7 @@
-import type { SlideItem } from '../types';
-
 export interface SnapGuide {
   orientation: 'horizontal' | 'vertical';
   position: number;
 }
-
-const SNAP_THRESHOLD = 1.5;
 
 export function snapValue(
   value: number,

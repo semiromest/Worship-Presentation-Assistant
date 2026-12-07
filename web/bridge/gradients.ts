@@ -78,9 +78,11 @@ export const saveGradient = (token: string) => storeDraft(token);
 
 // ─── library ───────────────────────────────────────────────────────────────
 
-function parseEntry(value: any): GradientLibraryEntry | null {
-  if (!value || typeof value.id !== 'string' || typeof value.name !== 'string' || !Number.isFinite(value.createdAt) || typeof value.image !== 'string') return null;
-  try { return { ...value, recipe: validateGradient(value.recipe) }; } catch { return null; }
+function parseEntry(raw: unknown): GradientLibraryEntry | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  if (typeof value.id !== 'string' || typeof value.name !== 'string' || !Number.isFinite(value.createdAt) || typeof value.image !== 'string') return null;
+  try { return { ...(value as unknown as GradientLibraryEntry), recipe: validateGradient(value.recipe) }; } catch { return null; }
 }
 
 let queue: Promise<unknown> = Promise.resolve();

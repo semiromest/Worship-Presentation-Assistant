@@ -1,4 +1,5 @@
 import { deleteLibraryPreset } from '../presetLibrary';
+import AiConnectionSettings from './AiConnectionSettings';
 import StorageSettings from './StorageSettings';
 import MediaOptimizeSettings from './MediaOptimizeSettings';
 import RemoteAutoStartSetting from './RemoteAutoStartSetting';
@@ -17,7 +18,7 @@ import { registerTourAnchor } from './Tour/tourController';
 import { useMemo, useState, useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supportedUiLanguages } from '../i18n';
-import { Globe, Zap, Settings2, Save, Trash2, DatabaseBackup, Volume2, Mic, KeyRound, Languages, Check, Loader2, Music, Palette, Sparkles, Search, X, ChevronRight, ChevronDown, BookOpen, Monitor, RefreshCw, Keyboard, Heart } from 'lucide-react';
+import { Globe, Zap, Settings2, Save, Trash2, DatabaseBackup, Volume2, Mic, KeyRound, Languages, Check, Loader2, Music, Palette, Sparkles, Search, X, ChevronRight, ChevronDown, BookOpen, Monitor, RefreshCw, Keyboard, Heart, Plug, Scale } from 'lucide-react';
 import { useStore } from '../state/useStore';
 import { useUpdaterStore } from '../state/useUpdaterStore';
 import { WatermarkSettingsPanel } from './WatermarkSettingsPanel';
@@ -37,7 +38,7 @@ import DesktopSettings from './DesktopSettings';
 
 // Navigation is session-only; it never changes a saved presentation or user setting.
 let lastSettingsCategory: SettingsCategoryId = 'general';
-const CATEGORY_ICONS = { general: Settings2, presentation: Monitor, appearance: Palette, captions: Mic, autosave: DatabaseBackup, updates: RefreshCw, learning: BookOpen, support: Heart };
+const CATEGORY_ICONS = { general: Settings2, presentation: Monitor, appearance: Palette, captions: Mic, ai: Plug, autosave: DatabaseBackup, updates: RefreshCw, learning: BookOpen, support: Heart };
 
 const HYMN_POSITION_KEYS: Record<Position, string> = {
   'bottom-left': 'common.hymnsAuthorPosBottomLeft',
@@ -53,16 +54,21 @@ export default function SettingsTab() {
 
   const { t, i18n } = useTranslation();
   const practice = usePractice();
-  const categories = settingsCategories.filter(id => !practice || id !== 'support');
+  // The AI connection needs the desktop app and is never available in practice mode.
+  const aiAvailable = !practice && !!window.electronAPI?.mcpGetStatus;
+  const categories = settingsCategories.filter(id => (!practice || id !== 'support') && (aiAvailable || id !== 'ai'));
   const motionEnabled = useUiMotionEnabled();
   const [category, setCategory] = useState<SettingsCategoryId>(lastSettingsCategory);
   const [query, setQuery] = useState('');
+  /** The open-source licences page, reached from the foot of the category list. */
+  const [showLicenses, setShowLicenses] = useState(false);
   const [focusItem, setFocusItem] = useState<SettingsItemId | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const normalizedQuery = normalizeSettingsSearch(query);
   const searchResults = settingsItems.filter(item => {
     if (item.id === 'support') return false;
+    if (item.category === 'ai' && !aiAvailable) return false;
     if (item.id === 'phone-server' && (practice || !window.electronAPI?.remoteSetAutoStart)) return false;
     const copy = [item.id === 'sound' ? `${t('settings.muteSfxDuringLive')} ${t('settings.muteSfxDuringLiveDesc')}` : '', t(item.titleKey), t(item.descriptionKey), t(`settings.navigation.categories.${item.category}.title`), t(`settings.navigation.keywords.${item.id}`)];
     const haystack = normalizeSettingsSearch(copy.join(' '));
@@ -71,8 +77,9 @@ export default function SettingsTab() {
 
   const chooseCategory = (next: SettingsCategoryId) => {
     if (next === 'support') return;
-    if (next !== category || query) playSfx('swipe');
+    if (next !== category || query || showLicenses) playSfx('swipe');
     lastSettingsCategory = next;
+    setShowLicenses(false);
     setCategory(next);
     setQuery('');
     setFocusItem(null);
@@ -82,7 +89,11 @@ export default function SettingsTab() {
     chooseCategory(item.category);
     setFocusItem(item.id);
   };
-  useEffect(() => { contentRef.current?.scrollTo({ top: 0 }); }, [category, normalizedQuery]);
+  useEffect(() => { contentRef.current?.scrollTo({ top: 0 }); }, [category, normalizedQuery, showLicenses]);
+  const openLegal = async (what: 'notices' | 'ffmpeg-source') => {
+    try { setLicenseError(!(await window.electronAPI.openLegal(what)).ok); } catch { setLicenseError(true); }
+  };
+  const openLicenses = () => { if (!showLicenses || query) playSfx('swipe'); setShowLicenses(true); setQuery(''); setFocusItem(null); };
   useEffect(() => {
     if (!focusItem || normalizedQuery) return;
     const frame = requestAnimationFrame(() => {
@@ -141,6 +152,7 @@ export default function SettingsTab() {
   const micActive = useSttStore(state => state.micActive);
   const [keyDeleting, setKeyDeleting] = useState(false);
   const [websiteError, setWebsiteError] = useState(false);
+  const [licenseError, setLicenseError] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -476,6 +488,7 @@ export default function SettingsTab() {
           </div>
         </section>
         <CaptionOverlaySettingsPanel /></>,
+    ai: <AiConnectionSettings active={category === 'ai' && !normalizedQuery} />,
     autosave: <section id="settings-item-live-save" tabIndex={-1} className="rounded-xl border border-white/10 bg-surface-raised p-4" aria-label={t('settings.liveSave')}>
           <div className="settings-row flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 min-w-0">
@@ -611,19 +624,20 @@ export default function SettingsTab() {
         </div>
         <div className="settings-category-select mt-3">
           <label htmlFor="settings-category" className="sr-only">{t('settings.navigation.category')}</label>
-          <select id="settings-category" value={category} onChange={event => chooseCategory(event.target.value as SettingsCategoryId)} className="w-full rounded-lg border border-white/15 bg-surface-overlay px-3 py-2.5 text-sm">
+          <select id="settings-category" value={showLicenses ? 'licenses' : category} onChange={event => { if (event.target.value === 'licenses') openLicenses(); else chooseCategory(event.target.value as SettingsCategoryId); }} className="w-full rounded-lg border border-white/15 bg-surface-overlay px-3 py-2.5 text-sm">
             {categories.map(id => <option key={id} value={id} disabled={id === 'support'}>{t(`settings.navigation.categories.${id}.title`)}</option>)}
+            <option value="licenses">Open-source licenses</option>
           </select>
         </div>
       </header>
       <div className="settings-layout-grid min-h-0 flex-1">
-        <nav className="settings-category-sidebar overflow-y-auto border-r border-white/10 bg-surface p-3" aria-label={t('settings.navigation.category')}>
+        <nav className="settings-category-sidebar flex flex-col overflow-y-auto border-r border-white/10 bg-surface p-3" aria-label={t('settings.navigation.category')}>
           <div className="space-y-1">{categories.map(id => {
             const Icon = CATEGORY_ICONS[id];
             const inactive = id === 'support';
-            return <button key={id} type="button" disabled={inactive} aria-current={category === id ? 'page' : undefined} aria-controls={inactive ? undefined : `settings-panel-${id}`} onClick={() => chooseCategory(id)}
-              className={cn('relative isolate flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-medium', inactive && 'cursor-not-allowed opacity-40', category === id ? 'border-blue-400/25 text-blue-200' : 'border-transparent text-white/65 enabled:hover:bg-white/5 enabled:hover:text-white')}>
-              {category === id && <m.span layoutId="settings-active-category" className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-blue-500/15" transition={{ duration: motionEnabled ? uiMotion.duration.fast : 0, ease: uiMotion.ease }} />}
+            return <button key={id} type="button" disabled={inactive} aria-current={category === id && !showLicenses ? 'page' : undefined} aria-controls={inactive ? undefined : `settings-panel-${id}`} onClick={() => chooseCategory(id)}
+              className={cn('relative isolate flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-medium', inactive && 'cursor-not-allowed opacity-40', category === id && !showLicenses ? 'border-blue-400/25 text-blue-200' : 'border-transparent text-white/65 enabled:hover:bg-white/5 enabled:hover:text-white')}>
+              {category === id && !showLicenses && <m.span layoutId="settings-active-category" className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-blue-500/15" transition={{ duration: motionEnabled ? uiMotion.duration.fast : 0, ease: uiMotion.ease }} />}
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-words flex-1">{t(`settings.navigation.categories.${id}.title`)}</span>
               {id === 'updates' && (updaterStatus === 'available' || updaterStatus === 'downloaded') && (
@@ -631,6 +645,14 @@ export default function SettingsTab() {
               )}
             </button>;
           })}</div>
+          {/* Licences sit apart at the foot of the list: reference, not a setting. */}
+          <div className="mt-auto border-t border-white/10 pt-3">
+            <button type="button" lang="en" data-testid="settings-licenses" aria-current={showLicenses ? 'page' : undefined} aria-controls="settings-panel-licenses" onClick={openLicenses}
+              className={cn('flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-medium', showLicenses ? 'border-blue-400/25 bg-blue-500/15 text-blue-200' : 'border-transparent text-white/55 hover:bg-white/5 hover:text-white')}>
+              <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 break-words">Open-source licenses</span>
+            </button>
+          </div>
         </nav>
         <div ref={contentRef} className="min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-4">
           <div hidden={!normalizedQuery} className="mx-auto max-w-4xl space-y-3">
@@ -643,7 +665,7 @@ export default function SettingsTab() {
             {!searchResults.length && <div className="rounded-xl border border-dashed border-white/15 p-6 text-center"><p className="text-sm text-white/65">{t('settings.navigation.noResults')}</p><button type="button" onClick={clearSearch} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500">{t('settings.navigation.clearSearch')}</button></div>}
           </div>
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{normalizedQuery ? t('settings.navigation.resultCount', { count: searchResults.length }) : ''}</p>
-          {categories.filter(id => id !== 'support').map(id => <section key={id} id={`settings-panel-${id}`} hidden={!!normalizedQuery || id !== category} aria-labelledby={`settings-title-${id}`} className="ui-fade-enter mx-auto max-w-4xl space-y-4">
+          {categories.filter(id => id !== 'support').map(id => <section key={id} id={`settings-panel-${id}`} hidden={!!normalizedQuery || showLicenses || id !== category} aria-labelledby={`settings-title-${id}`} className="ui-fade-enter mx-auto max-w-4xl space-y-4">
             <div><h3 id={`settings-title-${id}`} className="text-lg font-bold">{t(`settings.navigation.categories.${id}.title`)}</h3>
               {id !== 'learning' && <p className="mt-1 text-sm leading-relaxed text-white/60">{t(`settings.navigation.categories.${id}.description`)}</p>}
             </div>
@@ -652,6 +674,27 @@ export default function SettingsTab() {
             {id === 'autosave' && !practice && <MediaOptimizeSettings />}
             {id === 'autosave' && !practice && <StorageSettings />}
           </section>)}
+          <section id="settings-panel-licenses" hidden={!!normalizedQuery || !showLicenses} lang="en" dir="ltr" aria-labelledby="settings-title-licenses" className="ui-fade-enter mx-auto max-w-4xl space-y-4">
+            <div><h3 id="settings-title-licenses" className="text-lg font-bold">Open-source licenses</h3>
+              <p className="mt-1 text-sm leading-relaxed text-white/60">The software this app is built with, and the terms it is used under.</p>
+            </div>
+            {/* Licence notices stay in English on purpose: legal wording is not translated. */}
+            <section id="settings-item-licenses" tabIndex={-1} className="settings-simple-card rounded-xl border border-white/10 bg-surface-raised p-4" aria-labelledby="settings-license-app">
+              <h4 id="settings-license-app" className="text-sm font-semibold">Worship Presentation Assistant</h4>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">Open source under the MIT License, and built with open-source software. Each component keeps its own license; the full list and texts are in the third-party notices.</p>
+              <button type="button" onClick={() => void openLegal('notices')} className="workspace-secondary-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 mt-3">Third-party notices</button>
+            </section>
+            <section className="settings-simple-card rounded-xl border border-white/10 bg-surface-raised p-4" aria-labelledby="settings-license-ndi">
+              <h4 id="settings-license-ndi" className="text-sm font-semibold">NDI®</h4>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">NDI® is a registered trademark of Vizrt NDI AB. This app uses the NDI® runtime under the NDI SDK License; it is not made or endorsed by Vizrt NDI AB.</p>
+            </section>
+            <section className="settings-simple-card rounded-xl border border-white/10 bg-surface-raised p-4" aria-labelledby="settings-license-ffmpeg">
+              <h4 id="settings-license-ffmpeg" className="text-sm font-semibold">FFmpeg</h4>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">This software uses libraries from the FFmpeg project under the LGPLv2.1. FFmpeg is a trademark of Fabrice Bellard.</p>
+              <button type="button" onClick={() => void openLegal('ffmpeg-source')} className="workspace-secondary-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 mt-3">FFmpeg source code</button>
+            </section>
+            {licenseError && <p role="alert" className="text-sm text-amber-300">The license file could not be opened.</p>}
+          </section>
         </div>
       </div>
     </div>

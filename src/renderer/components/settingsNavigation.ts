@@ -1,4 +1,4 @@
-export const settingsCategories = ['general', 'presentation', 'appearance', 'captions', 'autosave', 'updates', 'learning', 'support'] as const;
+export const settingsCategories = ['general', 'presentation', 'appearance', 'captions', 'ai', 'autosave', 'updates', 'learning', 'support'] as const;
 export type SettingsCategoryId = typeof settingsCategories[number];
 
 interface SettingDefinition {
@@ -31,6 +31,7 @@ export const settingsItems = [
   { id: 'spoken-language', category: 'captions', titleKey: 'settings.sonioxSttLanguage', descriptionKey: 'settings.sonioxSttLanguageHint', focusSelector: '#soniox-stt-language' },
   { id: 'target-language', category: 'captions', titleKey: 'settings.sonioxTargetLanguage', descriptionKey: 'settings.sonioxTargetLanguageHint', focusSelector: '#soniox-target-language' },
   { id: 'caption-overlay', category: 'captions', titleKey: 'captionOverlay.title', descriptionKey: 'captionOverlay.description' },
+  { id: 'ai-connection', category: 'ai', titleKey: 'aiConnection.title', descriptionKey: 'aiConnection.description' },
   { id: 'live-save', category: 'autosave', titleKey: 'settings.liveSave', descriptionKey: 'settings.navigation.descriptions.live-save', focusSelector: '[aria-pressed]' },
   { id: 'retention', category: 'autosave', titleKey: 'settings.liveSaveRetention', descriptionKey: 'settings.navigation.descriptions.retention' },
   { id: 'clear-live-saves', category: 'autosave', titleKey: 'settings.navigation.clearLiveSaves', descriptionKey: 'settings.navigation.descriptions.clear-live-saves' },

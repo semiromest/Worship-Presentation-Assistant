@@ -18,7 +18,7 @@ interface DiagResult {
   selfConnectTest: { tried: boolean; success: boolean; error?: string };
   firewallWarning: boolean;
   firewall?: FirewallDiagnostic;
-  checks: Array<{ label: string; pass: boolean; detail: string }>;
+  checks: Array<{ label: string; pass: boolean; detail: string; severity?: 'info' | 'warning' | 'error' }>;
 }
 
 export default function RemoteControlModal() {
@@ -169,14 +169,19 @@ export default function RemoteControlModal() {
                   <div className="space-y-2">
                     {/* Check list */}
                     <div className="space-y-1.5">
-                      {diag.checks.map((check) => (
+                      {diag.checks.map((check, index) => {
+                        const warning = check.severity === 'warning';
+                        return (
                         <div
-                          key={check.label}
+                          key={`${check.label}-${index}`}
                           className={`flex items-start gap-2 rounded-md px-2.5 py-1.5 text-[11px] leading-relaxed ${
-                            check.pass ? 'bg-emerald-600/8 border border-emerald-500/15 text-emerald-300' : 'bg-red-600/8 border border-red-500/15 text-red-300'
+                            warning ? 'bg-yellow-600/10 border border-yellow-500/20 text-yellow-300'
+                              : check.pass ? 'bg-emerald-600/8 border border-emerald-500/15 text-emerald-300' : 'bg-red-600/8 border border-red-500/15 text-red-300'
                           }`}
                         >
-                          {check.pass
+                          {warning
+                            ? <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-yellow-400" aria-hidden="true" />
+                            : check.pass
                             ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
                             : <X className="w-3.5 h-3.5 mt-0.5 shrink-0 text-red-400" aria-hidden="true" />}
                           <div className="min-w-0">
@@ -184,7 +189,8 @@ export default function RemoteControlModal() {
                             <span className="text-white/50 block mt-0.5">{check.detail}</span>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     {diag.firewall && diag.firewall.status !== 'unsupported' && (
@@ -221,6 +227,14 @@ export default function RemoteControlModal() {
                         <li>{t('common.remoteDiagTrouble3')}</li>
                         <li>{t('common.remoteDiagTrouble4')}</li>
                         <li>{t('common.remoteDiagTrouble5')}</li>
+                      </ul>
+                    </div>
+
+                    {/* iPhone-specific causes */}
+                    <div data-testid="remote-iphone-tips" className="rounded-md bg-white/[0.03] border border-white/10 p-2.5 text-[11px] text-white/60 space-y-1.5">
+                      <p className="font-bold text-white/55">{t('common.remoteDiagIphoneTitle')}</p>
+                      <ul className="list-disc ml-4 space-y-1">
+                        {[1, 2, 3, 4, 5, 6].map(n => <li key={n}>{t(`common.remoteDiagIphone${n}`)}</li>)}
                       </ul>
                     </div>
 

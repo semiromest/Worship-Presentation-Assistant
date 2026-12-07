@@ -4,6 +4,43 @@ import type { DriveFile, DriveStatus } from './presentation';
 import type { PerfSnapshot, MainPerfSnapshot } from './perf';
 type MediaKind = 'image' | 'video';
 
+/** A local network adapter considered for the phone-remote URL. */
+export interface RemoteNetCandidate {
+  name: string;
+  address: string;
+  cidr: string | null;
+  mac: string;
+  score: number;
+  internal: boolean;
+  /** VPN / virtual / link-local adapters a phone cannot reach. */
+  virtual: boolean;
+}
+
+/**
+ * Projector snapshot pushed to output windows. Still loosely typed: it mirrors the control
+ * store and is merged field by field (see mergeProjectorSnapshot). TODO: model it explicitly.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ProjectorUpdateMessage = Record<string, any>;
+
+/** A phone-remote command forwarded from the main process to the control window. */
+export interface RemoteActionMessage {
+  action: string;
+  value?: unknown;
+}
+
+export interface RemoteDebugInfo {
+  port: number | null;
+  selectedAddress: string;
+  candidates: RemoteNetCandidate[];
+  timestamp: string | null;
+}
+
+export interface RemoteDebugResponse {
+  remoteServerUrl: string;
+  debug: RemoteDebugInfo;
+}
+
 /** Quick-search results the control window sends to phone remotes. */
 export interface RemoteSearchResultsPayload {
   requestId: string;
@@ -106,26 +143,26 @@ export interface ElectronAPI {
   onDesktopStatus: (callback: (status: import('./desktop').DesktopStatus) => void) => () => void;
   onDesktopCommand: (callback: (command: import('./desktop').DesktopCommand) => void) => () => void;
   onDesktopHistory: (callback: (command: 'undo' | 'redo') => void) => () => void;
-  loadPresets: (retentionMs?: number) => Promise<any[]>;
+  loadPresets: (retentionMs?: number) => Promise<import('./presentation').Preset[]>;
   listPresetEntries: (retentionMs?: number) => Promise<import('./presentation').Preset[]>;
   getPresetEntry: (name: string) => Promise<import('./presentation').Preset | null>;
   getPresetPreview: (name: string, version: string) => Promise<import('./presentation').Slide | null>;
-  savePresetEntry: (preset: { name: string; presentation: any; retentionMs?: number }) => Promise<import('./presetCatalog').PresetChange>;
+  savePresetEntry: (preset: { name: string; presentation: unknown; retentionMs?: number }) => Promise<import('./presetCatalog').PresetChange>;
   deletePresetEntry: (name: string, retentionMs?: number) => Promise<import('./presetCatalog').PresetChange>;
   renamePresetEntry: (oldName: string, newName: string, retentionMs?: number) => Promise<import('./presetCatalog').PresetChange>;
-  savePreset: (preset: { name: string; presentation: any; retentionMs?: number }) => Promise<any[]>;
-  deletePreset: (name: string, retentionMs?: number) => Promise<any[]>;
-  renamePreset: (oldName: string, newName: string, retentionMs?: number) => Promise<any[]>;
+  savePreset: (preset: { name: string; presentation: unknown; retentionMs?: number }) => Promise<import('./presentation').Preset[]>;
+  deletePreset: (name: string, retentionMs?: number) => Promise<import('./presentation').Preset[]>;
+  renamePreset: (oldName: string, newName: string, retentionMs?: number) => Promise<import('./presentation').Preset[]>;
   getDisplays: () => Promise<DisplayInfo[]>;
   getProjectorOutputs: () => Promise<ProjectorOutputStatus[]>;
-  toggleProjector: (initialData?: any, displayId?: string) => Promise<boolean>;
-  openProjector: (displayId: string, initialData?: any) => Promise<boolean>;
+  toggleProjector: (initialData?: unknown, displayId?: string) => Promise<boolean>;
+  openProjector: (displayId: string, initialData?: unknown) => Promise<boolean>;
   closeProjector: (displayId: string) => Promise<boolean>;
-  updateProjector: (data: any) => Promise<boolean>;
+  updateProjector: (data: unknown) => Promise<boolean>;
   checkMediaResources: (urls: string[]) => Promise<Record<string, boolean>>;
   cacheGoogleFont: (family: string) => Promise<string>;
   getProjectorStatus: () => Promise<boolean>;
-  importBibleXml: (filePath?: string) => Promise<any>;
+  importBibleXml: (filePath?: string) => Promise<{ content: string; path: string } | null>;
   saveBibleData: (id: string, data: unknown) => Promise<string | null>;
   readBibleData: (filePath: string) => Promise<{ content: string } | null>;
   deleteBibleData: (filePath: string) => Promise<boolean | null>;
@@ -134,9 +171,9 @@ export interface ElectronAPI {
   getDroppedFilePath?: (file: File) => Promise<string | null>;
   selectMediaFiles?: (type: MediaKind) => Promise<string[] | null>;
   selectMediaFilesAll?: () => Promise<string[] | null>;
-  importHymnArchive: (dirPath?: string) => Promise<any>;
+  importHymnArchive: (dirPath?: string) => Promise<{ results: Array<{ name: string; content: string }>; path: string } | null>;
   selectPptxFile: () => Promise<string | null>;
-  importPptx: (filePath: string) => Promise<any>;
+  importPptx: (filePath: string) => Promise<import('./pptxImport').PptxImportResult>;
   selectPdfFile?: () => Promise<string | null>;
   pdfRead?: (filePath: string) => Promise<Uint8Array>;
   /** Stores one rasterized PDF page in the media library; returns its ref. */
@@ -146,7 +183,7 @@ export interface ElectronAPI {
   googleSlidesCancel: () => Promise<void>;
   googleSlidesSignOut: () => Promise<void>;
   googleSlidesList: (query: string, pageToken?: string) => Promise<{ files: { id: string; name: string }[]; nextPageToken?: string }>;
-  googleSlidesImport: (id: string) => Promise<any>;
+  googleSlidesImport: (id: string) => Promise<import('./pptxImport').PptxImportResult>;
   canvaAvailable: () => Promise<boolean>;
   canvaStatus: () => Promise<DriveStatus>;
   canvaConnect: () => Promise<DriveStatus>;
@@ -176,13 +213,25 @@ export interface ElectronAPI {
   remoteResetPairing?: () => Promise<string>;
   remoteGetSettings?: () => Promise<{ autoStart: boolean }>;
   remoteSetAutoStart?: (enabled: boolean) => Promise<{ autoStart: boolean }>;
+  // AI connection (MCP), desktop only. Off until the user turns it on.
+  mcpGetStatus?: () => Promise<import('./mcp').McpStatus>;
+  mcpSetEnabled?: (enabled: boolean) => Promise<import('./mcp').McpStatus>;
+  mcpListClients?: () => Promise<import('./mcp').McpClientState[]>;
+  /** Turns the MCP server on if needed, then adds this app to the AI app's settings. */
+  mcpConnectClient?: (id: import('./mcp').McpClientId) => Promise<import('./mcp').McpClientResult>;
+  mcpDisconnectClient?: (id: import('./mcp').McpClientId) => Promise<import('./mcp').McpClientResult>;
+  /** Opens the official sign-in, or the tool itself, in a terminal window. */
+  mcpOpenClient?: (id: import('./mcp').McpClientId, what: 'sign-in' | 'start') => Promise<import('./mcp').McpClientResult>;
+  respondMcp?: (id: string, result: import('./mcp').McpToolResult) => Promise<void>;
+  onMcpRequest?: (callback: (request: import('./mcp').McpToolRequest) => void) => () => void;
+  onMcpStatus?: (callback: (status: import('./mcp').McpStatus) => void) => () => void;
   publicTunnelStart: () => Promise<{ active: boolean; url: string; state: string; error?: string }>;
   publicTunnelStop: () => Promise<{ active: boolean; url: string; state: string; error?: string }>;
   publicTunnelStatus: () => Promise<{ active: boolean; url: string; state: string; error?: string }>;
   onPublicTunnelStatus: (
     callback: (status: { active: boolean; url: string; state: string; error?: string }) => void
   ) => () => void;
-  getRemoteDebug: () => Promise<any>;
+  getRemoteDebug: () => Promise<RemoteDebugResponse>;
   getRemoteDiagnostics: () => Promise<{
     ok: boolean;
     serverRunning: boolean;
@@ -195,7 +244,7 @@ export interface ElectronAPI {
     firewall?: import('./remoteDiagnostics').FirewallDiagnostic;
     checks: Array<{ label: string; pass: boolean; detail: string }>;
   }>;
-  updateRemoteStatus: (status: any) => Promise<void>;
+  updateRemoteStatus: (status: unknown) => Promise<void>;
   quitApp: () => Promise<boolean>;
   updateAllSlidePreviews: (previews: (string | null)[]) => Promise<void>;
   updateSlidePreviewsDelta: (updates: { i: number; url: string }[]) => Promise<void>;
@@ -204,7 +253,7 @@ export interface ElectronAPI {
   sendRemoteSearchResults: (payload: RemoteSearchResultsPayload) => Promise<boolean>;
   /** Writes plain text to the system clipboard (control window only). */
   writeClipboardText: (text: string) => Promise<boolean>;
-  generateThumbnail: (slide: any) => Promise<string | null>;
+  generateThumbnail: (slide: unknown) => Promise<string | null>;
   onAppDialog: (callback: (request: import('./appDialog').AppDialogRequest) => void) => () => void;
   appDialogsReady: () => void;
   respondAppDialog: (id: string, value: string | null) => void;
@@ -217,8 +266,8 @@ export interface ElectronAPI {
   }) => Promise<boolean>;
   showAlertDialog: (options: { message: string; title?: string; detail?: string; okLabel?: string }) => Promise<void>;
   notifyProjectorReady: (displayId?: string, receiverToken?: string) => void;
-  onRemoteAction: (callback: (data: any) => void) => () => void;
-  onProjectorUpdate: (callback: (data: any) => void) => () => void;
+  onRemoteAction: (callback: (data: RemoteActionMessage) => void) => () => void;
+  onProjectorUpdate: (callback: (data: ProjectorUpdateMessage) => void) => () => void;
   onProjectorClosed: (callback: (data?: { displayId?: string }) => void) => () => void;
   onProjectorReady: (callback: (data?: { displayId?: string }) => void) => () => void;
   onDisplaysChanged: (callback: (displays: DisplayInfo[]) => void) => () => void;
@@ -228,7 +277,85 @@ export interface ElectronAPI {
   getNdiStatus?: () => Promise<import('./virtualOutputs').NdiStatusMap>;
   onNdiStatus?: (callback: (status: import('./virtualOutputs').NdiStatusMap) => void) => () => void;
   /** 20 ms planar stereo 48 kHz block for the NDI Program audio (fire-and-forget). */
-  programAudioPcm?: (source: 'video' | 'music', block: Float32Array) => void;
+  programAudioPcm?: (source: 'video' | 'music' | 'mic', block: Float32Array) => void;
+  // NDI Studio: the composed scene, received NDI sources and output thumbnails (desktop only).
+  ndiStudioGetScene?: () => Promise<import('./ndiStudio').StudioScene>;
+  ndiStudioSetScene?: (scene: import('./ndiStudio').StudioScene) => Promise<import('./ndiStudio').StudioScene>;
+  onNdiStudioScene?: (callback: (scene: import('./ndiStudio').StudioScene) => void) => () => void;
+  /** Whether the studio scene is also published as an NDI source (off: it only renders, previews and streams). */
+  ndiStudioGetNetwork?: () => Promise<boolean>;
+  ndiStudioSetNetwork?: (on: boolean) => Promise<boolean>;
+  onNdiStudioNetwork?: (callback: (on: boolean) => void) => () => void;
+  /**
+   * Asks for a MessagePort to the NDI receiver process; it arrives as a window message
+   * { wpaNdiPort: target } carrying the port (see renderer/ndi/ndiPort.ts).
+   */
+  ndiConnect?: (target: import('./ndiStudio').NdiPortTarget) => Promise<boolean>;
+  ndiGetReceiveState?: () => Promise<import('./ndiStudio').NdiReceiveState>;
+  onNdiReceiveState?: (callback: (state: import('./ndiStudio').NdiReceiveState) => void) => () => void;
+  /** Discovery and thumbnails run only while the NDI page is open. */
+  ndiSetDiscovery?: (enabled: boolean) => Promise<boolean>;
+  /** Thumbnails for these sources; the ones named in `live` get every frame (studio monitor). */
+  ndiSetPreviews?: (sources: import('./ndiStudio').NdiSourceInfo[], live?: string[]) => Promise<boolean>;
+  ndiRetry?: () => Promise<boolean>;
+  phoneGetState?: () => Promise<import('./phoneLink').PhoneLinkState>;
+  onPhoneState?: (callback: (state: import('./phoneLink').PhoneLinkState) => void) => () => void;
+  phoneSetDiscovery?: (enabled: boolean) => Promise<boolean>;
+  phoneSetPreviews?: (sources: import('./phoneLink').PhoneSourceInfo[]) => Promise<boolean>;
+  phoneAdd?: (source: import('./phoneLink').PhoneSourceInfo) => Promise<boolean>;
+  phoneControl?: (source: import('./phoneLink').PhoneSourceInfo, command: Record<string, unknown>) => Promise<boolean>;
+  phoneKeyframe?: (key: string) => void;
+  onPhoneVideo?: (callback: (message: import('./phoneLink').PhoneVideoMessage) => void) => () => void;
+  // ── Live sources: capture cards through ffmpeg (DirectShow), live-source slides, phone screens ──
+  /** Lists DirectShow video inputs (finds ffmpeg the first time). */
+  captureList?: () => Promise<import('./dshowCapture').DshowState>;
+  captureGetState?: () => Promise<import('./dshowCapture').DshowState>;
+  /** Pictures of these DirectShow inputs for the control window. */
+  captureSetPreviews?: (names: string[]) => Promise<boolean>;
+  onCaptureState?: (callback: (state: import('./dshowCapture').DshowState) => void) => () => void;
+  /** What this window's live-source slides need main to receive (NDI, phones, ffmpeg captures). */
+  liveSlideWatch?: (watch: import('./liveSource').LiveSlideWatch) => Promise<boolean>;
+  /** Current desktop source id of a window found by its title, or ''. */
+  resolveWindowSource?: (name: string) => Promise<string>;
+  /** Windows "Projecting to this PC" (Miracast receiver) settings; false elsewhere. */
+  openProjectionSettings?: () => Promise<boolean>;
+  androidGetState?: () => Promise<import('./androidScreen').AndroidScreenState>;
+  androidList?: () => Promise<import('./androidScreen').AndroidScreenState>;
+  androidSetPreviews?: (serials: string[]) => Promise<boolean>;
+  onAndroidState?: (callback: (state: import('./androidScreen').AndroidScreenState) => void) => () => void;
+  // ── Blackmagic hardware: ATEM switcher on the network, camera control through it, USB panels ──
+  atemGetState?: () => Promise<import('./blackmagic').AtemSnapshot>;
+  /** Connects to the switcher at this address (IPv4 or host name); the state then follows on onAtemState. */
+  atemConnect?: (address: string) => Promise<import('./blackmagic').AtemSnapshot>;
+  atemDisconnect?: () => Promise<import('./blackmagic').AtemSnapshot>;
+  /** Cut / auto / fade to black / program or preview input; false when not valid for the connected switcher. */
+  atemCommand?: (command: import('./blackmagic').AtemCommand) => Promise<boolean>;
+  /** Blackmagic camera control (iris, focus, white balance, gain) through the switcher. */
+  atemCamera?: (command: import('./blackmagic').CameraCommand) => Promise<boolean>;
+  onAtemState?: (callback: (snapshot: import('./blackmagic').AtemSnapshot) => void) => () => void;
+  panelGetState?: () => Promise<import('./blackmagic').BlackmagicPanelState>;
+  /** Speed Editor / ATEM Micro Panel over USB as slide, scene and switcher buttons. */
+  panelSetEnabled?: (enabled: boolean) => Promise<import('./blackmagic').BlackmagicPanelState>;
+  onPanelState?: (callback: (state: import('./blackmagic').BlackmagicPanelState) => void) => () => void;
+  /** Panel buttons the control window carries out itself (studio scene takes). */
+  onPanelAction?: (callback: (action: import('./blackmagic').PanelAction) => void) => () => void;
+  /** Pictures of what the NDI outputs send; `live` gets every frame (the studio monitor), the rest a few per second. */
+  ndiSetOutputPreviews?: (enabled: boolean, live?: string | null) => Promise<boolean>;
+  onNdiOutputFrame?: (callback: (frame: import('./ndiStudio').NdiOutputFrameMessage) => void) => () => void;
+  // ── Live streaming to platforms (keys go in, never come back out) ──
+  liveGetSettings?: () => Promise<{ settings: import('./liveStream').LiveStreamSettings; persistsKeys: boolean }>;
+  liveUpdateSettings?: (patch: Partial<Pick<import('./liveStream').LiveStreamSettings, 'source' | 'quality' | 'encoder' | 'videoKbps' | 'ffmpegPath' | 'verticalLayout'>>) => Promise<import('./liveStream').LiveStreamSettings>;
+  liveSaveDestination?: (input: import('./liveStream').LiveDestinationInput) => Promise<import('./liveStream').LiveDestination>;
+  liveRemoveDestination?: (id: string) => Promise<import('./liveStream').LiveStreamSettings>;
+  liveFfmpegInfo?: (refresh?: boolean) => Promise<import('./liveStream').LiveFfmpegInfo>;
+  liveChooseFfmpeg?: () => Promise<import('./liveStream').LiveFfmpegInfo | null>;
+  liveGetStatus?: () => Promise<import('./liveStream').LiveStreamStatus>;
+  liveStart?: () => Promise<import('./liveStream').LiveStreamStatus>;
+  liveStop?: () => Promise<import('./liveStream').LiveStreamStatus>;
+  /** Tries one destination again after it stopped with an error, while the stream runs. */
+  liveRetryDestination?: (id: string) => Promise<boolean>;
+  liveTest?: (id: string) => Promise<import('./liveStream').LiveTestResult>;
+  onLiveStatus?: (callback: (status: import('./liveStream').LiveStreamStatus) => void) => () => void;
   onPptxImportProgress: (callback: (data: { current: number; total: number }) => void) => () => void;
   onPptxExportProgress: (callback: (data: { current: number; total: number }) => void) => () => void;
 
@@ -254,23 +381,25 @@ export interface ElectronAPI {
   checkForUpdates: () => Promise<{ ok: boolean; error?: string }>;
   downloadUpdate: () => Promise<{ ok: boolean; error?: string }>;
   installUpdate: () => Promise<boolean>;
-  onUpdaterEvent: (callback: (event: { type: string; payload?: any }) => void) => () => void;
+  onUpdaterEvent: (callback: (event: import('./updaterEvents').UpdaterEvent) => void) => () => void;
 
   // Soniox real-time STT + translation
   sttGetStatus: () => Promise<SttStatus>;
   sttDeleteApiKey: () => Promise<{ ok: boolean; code?: string }>;
   openSonioxWebsite: () => Promise<{ ok: boolean }>;
+  /** Opens the shipped third-party notices file, or the FFmpeg source download page. */
+  openLegal: (what: 'notices' | 'ffmpeg-source') => Promise<{ ok: boolean }>;
   sttSetApiKey: (key: string) => Promise<{ ok: boolean; code?: string; message?: string }>;
   sttStart: (config: SttConfig) => Promise<{ ok: boolean; code?: string; message?: string }>;
   sttSendAudio: (chunk: ArrayBuffer | Uint8Array) => void;
   sttStop: () => Promise<{ ok: boolean }>;
   sttClear: () => Promise<void>;
-  onSttEvent: (callback: (event: any) => void) => () => void;
+  onSttEvent: (callback: (event: import('./stt').SttEvent) => void) => () => void;
 
   // Phone captions/translation share (LAN broadcast to phone browsers)
   shareStart: (subdomain?: string) => Promise<{ ok: boolean; url?: string; error?: string; localOnly?: boolean }>;
   shareStop: () => Promise<{ ok: boolean }>;
-  sharePublish: (snapshot: any) => void;
+  sharePublish: (snapshot: import('./share').ShareSnapshot) => void;
   shareGetStatus: () => Promise<{ active: boolean; url: string; clientCount: number }>;
   onShareClientCount: (callback: (count: number) => void) => () => void;
   onShareNetworkChanged: (callback: (data: { url: string }) => void) => () => void;

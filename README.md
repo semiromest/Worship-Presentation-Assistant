@@ -4,7 +4,7 @@
 
 **Free, open-source worship presentation software for churches and communities.**
 
-A modern desktop app for displaying song lyrics, scriptures, media and announcements on a projector or screen — built with **Electron**, **React**, **TypeScript** and **Vite**.
+A modern desktop app for displaying song lyrics, scriptures, media and announcements on a projector or screen — and for sending the service to NDI and live streams — built with **Electron**, **React**, **TypeScript** and **Vite**.
 
 ![Platforms](https://img.shields.io/badge/installers-Windows%20%7C%20macOS-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -35,11 +35,14 @@ A modern desktop app for displaying song lyrics, scriptures, media and announcem
   - [Remote Control from Your Phone](#remote-control-from-your-phone)
   - [Live Captions & Translation](#live-captions--translation)
   - [Live Screen Sharing](#live-screen-sharing)
+  - [Broadcast, NDI & Live Streaming](#broadcast-ndi--live-streaming)
+  - [AI Connection (MCP)](#ai-connection-mcp)
   - [Keyboard Shortcuts](#keyboard-shortcuts)
 - [File Formats & Data](#file-formats--data)
 - [PowerPoint & Google Drive](#powerpoint--google-drive)
 - [Supported Media](#supported-media)
 - [Languages](#languages)
+- [Third-party Software](#third-party-software)
 - [For Developers](#for-developers)
   - [Requirements](#requirements)
   - [Setup & Development](#setup--development)
@@ -56,6 +59,7 @@ A modern desktop app for displaying song lyrics, scriptures, media and announcem
 ## Features
 
 **Presentation tools**
+- 👋 **Welcome screen** — on launch, start a named new presentation, pick one from your saved presentations (or a `.gpres` file), or continue the last one. Keys `1`–`3` choose; it can be turned off.
 - 🎚️ **Slide editor** — edit text and image elements on a canvas, manage layers, rotate and resize elements, and save changes back to the presentation. Slide selection and editing support undo/redo.
 - 🌈 **Generated backgrounds** — create gradient backgrounds with palettes, soft/flow styles and darkness controls. Optional Flow, Aurora, Waves and Fog animations have speed and amount controls; design on the editor canvas, save named gradients and apply them to selected text slides.
 - ✅ **Preparation check** — review missing or inaccessible media, unavailable fonts, measured text overflow, empty content, online resources and adjacent duplicate slides. Open the report from the toolbar or a slide badge; warnings do not block live output.
@@ -63,6 +67,8 @@ A modern desktop app for displaying song lyrics, scriptures, media and announcem
 - 🎬 **Transitions** — fade, slide (left/right/up/down), zoom, blur and flip, with durations from 150–800 ms.
 - 📖 **Bible** — browse scriptures from an online Bible API or import your own **Zefania XML** Bibles, and send any passage to the presentation as a slide.
 - 🎵 **Hymns** — import hymn lyric archives (folders of XML files), auto-split lyrics into parts and slides, and add them to your presentation.
+- 🎸 **Chords** — keep chords inline (`[G]Amazing [C]grace`) or paste a chord sheet; set key, BPM and time signature, transpose, align chords and export ChordPro. The stage display can show the key.
+- 🈯 **Image text translation** — translate the text inside pictures on the selected slides.
 - 🎶 **Music** — search by song name or paste a YouTube video link in the music window. Add a music slide or attach music to an eligible existing slide, with optional autoplay on live entry. Download individual tracks for offline playback on this computer; downloads are not embedded in presentation files. Video, hymn and screen slides do not support music attachments.
 - 🎛️ **Slides workspace** — fixed live preview and essential broadcast controls, an independently scrolling editor, compact formatting controls and selection tools beside slide search.
 - 🖼️ **Media library** — a persistent library of images and videos; drop them onto slides, use them as backgrounds, or build **loop slides** that cycle automatically.
@@ -73,11 +79,21 @@ A modern desktop app for displaying song lyrics, scriptures, media and announcem
 - 🗣️ **Live captions & translation** — transcribe microphone audio in real time, optionally translate it into multiple target languages, and follow slides from spoken text.
 - 📡 **Live sharing** — share the current live slide or live captions with phones through a QR code; optional Cloudflare Tunnel support enables access outside the local network.
 - 🖤 **Live controls** — instant black screen (`B`), mute/unmute media (`M`), and a fullscreen projection window on your second display.
-- 🖥️ **Multiple outputs** — configure each display independently as follow-live, manual, or stage/confidence-monitor output, with per-output blackout controls.
+- 🖥️ **Multiple outputs** — configure each display independently as follow-live, manual, or stage/confidence-monitor output, with per-output blackout controls. The stage display can show notes, the next slide, a clock and elapsed time.
+- 📰 **Live overlays** — show a scrolling announcement band or a speaker name over the live slide, and live captions on top of every slide like film subtitles.
 - 💧 **Watermark** — overlay your church logo on hymn and scripture slides (position, size and opacity are configurable).
-- ⚙️ **Searchable settings** — find controls across General, Presentation, Hymns & Logo, Captions & Translation, Auto-save, Updates and Learning categories. Optional interface sound effects have their own preference.
+- ⚙️ **Searchable settings** — find controls across General, Presentation, Hymns & Logo, Captions & Translation, AI connection, Storage & backups, Updates and Learning categories. Optional interface sound effects have their own preference. The open-source licenses page sits at the foot of the list.
 - 💾 **Auto-save** — presentations are backed up with configurable retention (1 day / 7 days / 30 days / forever).
 - 🔄 **Auto-updates** — the app checks GitHub Releases for new versions and updates itself in place.
+
+**Broadcast & streaming** (desktop)
+- 🎥 **Studio** — compose a scene from the presentation, lyrics, captions, text, colour, images and video with cameras, capture cards, phone cameras, an Android phone screen over USB and NDI sources. Save scenes and start from ready-made setups.
+- 📡 **NDI outputs** — send the program, a transparent lyrics layer, a transparent captions layer and the studio scene to NDI receivers on the network.
+- 🔴 **Live streaming** — stream to YouTube, Facebook, Instagram, Twitch, Kick, TikTok, Vimeo or any RTMP(S) server at once, with a 9:16 picture for vertical platforms. Stream keys are kept encrypted on this computer.
+- ▶️ **Go Live** — one button on the Broadcast page opens the stream picture, starts the chosen platforms and starts projection from a plan you set once, then shows each step and lets you retry one platform.
+- 🎛️ **Switcher control** — control a Blackmagic ATEM switcher (program/preview, cut, auto, fade to black, camera control) from the app and supported panels.
+- 📷 **Live slides** — put a camera, capture card, phone or NDI source on a presentation slide.
+- 🤖 **AI connection (MCP)** — let Claude or Codex on this computer add slides to the open presentation; no API key needed.
 
 **File & cloud support**
 - 📄 Save/open presentations in the native **`.gpres`** format, a ZIP archive containing the presentation and embedded local media.
@@ -92,7 +108,7 @@ Use the [web app](https://semiromest.github.io/Worship-Presentation-Assistant/ap
 
 Allow pop-ups for the site so presentation outputs can open. Extended-display selection and media-folder access work best in Chrome or Edge; other browsers may offer a simpler output or file-picker fallback. Offline caching requires HTTPS (the hosted app already uses it) or localhost.
 
-PowerPoint import, live captions, YouTube music, phone remote control/sharing, and automatic updates are desktop-only. See the [web app guide](web/README.md) for its full feature comparison, browser requirements, Google Drive setup and local development instructions.
+PowerPoint import, live captions, YouTube music, phone remote control/sharing, the Broadcast page (studio, NDI, live streaming, switcher control), image text translation, the AI connection and automatic updates are desktop-only. See the [web app guide](web/README.md) for its full feature comparison, browser requirements, Google Drive setup and local development instructions.
 
 ---
 
@@ -225,6 +241,22 @@ The live sharing panel publishes the slide currently shown on the projection out
 
 By default, sharing is available only on the local network. Public sharing can optionally use Cloudflare Tunnel. Packaged builds need the platform-appropriate `cloudflared` binary in `resources/cloudflared`; download it only from the [official Cloudflare releases](https://github.com/cloudflare/cloudflared/releases) and verify its checksum. Public tunnels expose the local sharing endpoint to the internet, so enable them only when needed.
 
+### Broadcast, NDI & Live Streaming
+
+The **Broadcast** page (desktop app) has three views:
+
+- **Studio** — build a scene from layers: the presentation, transparent lyrics or captions, text, colour, images and video, plus live sources. Cameras and capture cards appear by name once camera access is allowed; cards whose picture stays black (for example Blackmagic DeckLink) can be read through the bundled FFmpeg. Phone cameras connect over Wi-Fi with the companion phone app, by search or by address; Android phone screens connect with a USB cable and USB debugging. NDI sources on the same network can be found with **Search**. Press **Start the studio** to turn the scene into an output; it stops using cameras and phones again when closed.
+- **Live stream** — add platforms with their server and stream key (YouTube, Facebook, Instagram, Twitch, Kick, TikTok, Vimeo or any RTMP/RTMPS server), choose whether the stream shows the presentation or the studio scene, and pick quality and encoder. Vertical platforms get a 9:16 picture made from the same encode. **Test** checks a key before the service.
+- **Switcher** — connect to a Blackmagic ATEM switcher by IP address for program/preview, cut, auto, fade to black and camera control.
+
+**Go Live**, at the top right of the Broadcast page, does the whole start in one press: it opens the stream picture, starts every platform chosen in the plan and starts projection. Its arrow opens the plan (picture source, platforms, whether to start projection and whether ending the stream also stops it). Missing stream keys or a missing FFmpeg are reported before anything starts; a platform that fails can be retried on its own while the others stay live. **End Stream** asks for a second click.
+
+NDI outputs (program, lyrics, captions, studio) can also be switched on from the **Broadcast** button in the toolbar. NDI receivers must be on the same network, and the firewall must allow NDI on private networks.
+
+### AI Connection (MCP)
+
+In **Settings → AI connection**, the app can run a local MCP server so Claude or Codex on the same computer can add slides to the open presentation. It listens on this computer only and needs no API key. Turn it off when it is not needed.
+
 ### Keyboard Shortcuts
 
 | Keys | Action |
@@ -280,13 +312,25 @@ Text fields, dialogs and the editor handle their own keys. During guided practic
 
 ## Languages
 
-The interface supports five languages, selectable in **Settings → General → Language**. Guided practice also has its own language selector:
+The interface supports six languages, selectable in **Settings → General → Language**. Guided practice also has its own language selector:
 
 - 🇹🇷 Türkçe (Turkish)
 - 🇬🇧 English
 - 🇪🇸 Español (Spanish)
 - 🇩🇪 Deutsch (German)
 - 🇰🇷 한국어 (Korean)
+- 🇸🇦 العربية (Arabic, right-to-left)
+
+---
+
+## Third-party Software
+
+The app is MIT licensed and includes third-party software under its own licenses. The installer ships `THIRD_PARTY_NOTICES.txt` (generated at build time by `scripts/generate-third-party-notices.cjs` from the shipped npm packages, plus sections for the bundled binaries); open it from **Settings → Open-source licenses**.
+
+- **NDI®** is a registered trademark of Vizrt NDI AB. The app uses the NDI® runtime under the NDI SDK License and is not made or endorsed by Vizrt NDI AB.
+- **FFmpeg** — an unmodified LGPL build is bundled for capture and live streaming; its license ships next to it, and the source is available from [ffmpeg.org](https://ffmpeg.org/download.html).
+- **cloudflared** and **scrcpy-server** are bundled unmodified under the Apache License 2.0, each with its license file.
+- **sharp/libvips** (LGPL-3.0) and the fonts (SIL Open Font License) keep their notices.
 
 ---
 
@@ -402,11 +446,12 @@ This runs, in order:
 
 1. **TypeScript check** — `tsc --noEmit`
 2. **Bundle** — `vite build` (renderer to `dist/`, main + preload to `dist-electron/`; stale output is cleaned first so no old bundles leak into the package)
-3. **Package** — `electron-builder` produces installers in `release/<version>/`
+3. **Third-party notices** — `scripts/generate-third-party-notices.cjs` writes `build/third-party/THIRD_PARTY_NOTICES.txt` (also `npm run notices`)
+4. **Package** — `electron-builder` produces installers in `release/<version>/`
 
 To bundle without making installers, use `npx vite build`. To package a local unpacked app after bundling, use `npx electron-builder --dir --publish never`.
 
-The packaging config includes the five shipped locales (EN, TR, ES, DE, KO) and uses normal compression. Local packaging also expects the platform-appropriate `cloudflared` binary under `resources/cloudflared` for public sharing. See [the binary placement instructions](resources/cloudflared/README.md).
+The packaging config includes the six shipped locales (EN, TR, ES, DE, KO, AR) and uses normal compression. Local packaging also expects the platform-appropriate `cloudflared` binary under `resources/cloudflared` for public sharing ([placement instructions](resources/cloudflared/README.md)), the LGPL FFmpeg build under `resources/ffmpeg` (`npm run fetch:ffmpeg`, see [its README](resources/ffmpeg/README.md)) and `scrcpy-server` (fetched by `npm run build`).
 
 ### Release Process (CI)
 
@@ -415,7 +460,7 @@ Pushing a tag named `v*` triggers the [GitHub Actions workflow](.github/workflow
 1. Runs the reusable [tour checks workflow](.github/workflows/tour.yml), subject to the release workflow's configured skip conditions.
 2. Generates the Drive credentials from repository secrets (`DRIVE_CLIENT_ID`, `DRIVE_CLIENT_SECRET`).
 3. Builds Windows and macOS using Node 22. The platform matrix currently runs one build at a time.
-4. Runs `vite build` and `electron-builder --publish never`, then uploads build artifacts. Packaged Windows practice smoke tests run in advisory mode.
+4. Runs `vite build`, fetches `scrcpy-server` (and the LGPL FFmpeg on Windows), generates the third-party notices, then runs `electron-builder --publish never` and uploads build artifacts. Packaged Windows practice smoke tests run in advisory mode.
 5. A separate release job attaches installers and updater files to the **GitHub Release**.
 
 The attached artifacts are: the Windows NSIS installer (`.exe`), macOS DMG and ZIP (x64 + arm64), and the update feeds (`.yml` + `.blockmap`) used by the in-app auto-updater.
@@ -437,6 +482,10 @@ src/
 │   ├── updater.ts      # Auto-update (electron-updater)
 │   ├── pptxExportService.ts # PowerPoint export (import work runs in heavyWorker)
 │   ├── practiceWorkspace.ts # Isolated guide state, exercise results and recovery
+│   ├── output/         # NDI senders/receivers, phone, capture card and Android sources
+│   ├── stream/         # Live streaming: RTMP(S) client, FLV relay, encoder service
+│   ├── blackmagic/     # ATEM switcher and panel control
+│   ├── mcp/            # Local MCP server for the AI connection
 │   └── utility/        # heavyWorker and gradientWorker processes
 ├── renderer/           # React UI
 │   ├── App.tsx         # Shell, tabs, live/projector mode
@@ -446,7 +495,9 @@ src/
 │   ├── editor/         # Canvas, slide drafts, selection and editing history
 │   ├── hooks/          # Keyboard nav, projector sync, live save…
 │   ├── state/          # Zustand stores and presentation/preferences/media/UI slices
-│   └── locales/        # i18n translations (tr, en, es, de, ko)
+│   ├── ndi/            # Broadcast page: studio editor, sources, switcher
+│   ├── live/           # Live slide sources
+│   └── locales/        # i18n translations (tr, en, es, de, ko, ar)
 └── shared/             # Presentation models, Electron API types, practice and layout
 
 tests/tour/             # Source and packaged Electron E2E tests
@@ -468,6 +519,7 @@ docs/                   # Feature notes and validation records
 | Packaging | electron-builder, electron-updater |
 | Networking | ws (WebSocket remote control) |
 | Office | pptxgenjs (PowerPoint export) |
+| Video | NDI® runtime (grandi), FFmpeg (LGPL build), own RTMP(S) client |
 | Backend | Node.js HTTP + WebSocket server (phone remote) |
 
 ---

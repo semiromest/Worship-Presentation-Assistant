@@ -21,6 +21,11 @@ import {
   buildTextMask, estimateColors, fitText, padBox, selectRegions, weightFromStroke,
   type OcrParagraph, type Rgb, type TextRegion,
 } from './imageTextLayout';
+import type SharpModule from 'sharp';
+import type { Worker as OcrWorker } from 'tesseract.js';
+
+type Sharp = typeof SharpModule;
+type OpenCv = typeof import('@techstark/opencv-js');
 
 export type OcrFn = (png: Buffer, langs: string[]) => Promise<OcrParagraph[]>;
 export type TranslateFn = (texts: string[], from: string, to: string) => Promise<string[]>;
@@ -41,18 +46,18 @@ const MAX_EDGE = 3000;
 const FONT_STACK = '"Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Malgun Gothic", sans-serif';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-function loadSharp(): any {
-  const sharp = require('sharp');
+function loadSharp(): Sharp {
+  const sharp: Sharp = require('sharp');
   sharp.cache(false);
   return sharp;
 }
 
 // The Emscripten module is itself a thenable that resolves to itself: never return it from an
 // async function or `await` it directly (that loops forever). Keep it boxed.
-let cvPromise: Promise<{ cv: any }> | null = null;
-function loadOpenCv(): Promise<{ cv: any }> {
+let cvPromise: Promise<{ cv: OpenCv }> | null = null;
+function loadOpenCv(): Promise<{ cv: OpenCv }> {
   cvPromise ??= new Promise((resolve) => {
-    const cv = require('@techstark/opencv-js');
+    const cv: OpenCv = require('@techstark/opencv-js');
     if (cv.Mat) resolve({ cv });
     else cv.onRuntimeInitialized = () => resolve({ cv });
   });
@@ -65,8 +70,8 @@ function unpackedPath(p: string): string {
 }
 
 // One Tesseract worker per language set, closed after a quiet minute.
-let ocrWorker: { key: string; worker: Promise<any>; timer?: NodeJS.Timeout } | null = null;
-async function getOcrWorker(langs: string[], cacheDir: string): Promise<any> {
+let ocrWorker: { key: string; worker: Promise<OcrWorker>; timer?: NodeJS.Timeout } | null = null;
+async function getOcrWorker(langs: string[], cacheDir: string): Promise<OcrWorker> {
   const key = langs.join('+');
   if (ocrWorker && ocrWorker.key !== key) {
     const old = ocrWorker;
@@ -74,13 +79,13 @@ async function getOcrWorker(langs: string[], cacheDir: string): Promise<any> {
     void old.worker.then((w) => w.terminate()).catch(() => undefined);
   }
   if (!ocrWorker) {
-    const { createWorker } = require('tesseract.js');
+    const { createWorker }: typeof import('tesseract.js') = require('tesseract.js');
     const root = path.dirname(require.resolve('tesseract.js/package.json'));
     await fs.mkdir(cacheDir, { recursive: true });
-    const worker: Promise<any> = createWorker(langs, 1, {
+    const worker: Promise<OcrWorker> = createWorker(langs, 1, {
       cachePath: cacheDir,
       workerPath: unpackedPath(path.join(root, 'src', 'worker-script', 'node', 'index.js')),
-    }).then(async (w: any) => {
+    }).then(async (w) => {
       // Screen images carry no DPI; without a hint Tesseract guesses a tiny one and warns.
       await w.setParameters({ user_defined_dpi: '150' });
       return w;
@@ -133,7 +138,7 @@ export function freeTranslate(): TranslateFn {
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 /** Paints out one region's strokes with OpenCV Telea inpainting, in place, inside its bounds. */
-function inpaintRegion(cv: any, rgba: Uint8Array, width: number, height: number, mask: Uint8Array, region: TextRegion, bounds: { x0: number; y0: number; x1: number; y1: number }): void {
+function inpaintRegion(cv: OpenCv, rgba: Uint8Array, width: number, height: number, mask: Uint8Array, region: TextRegion, bounds: { x0: number; y0: number; x1: number; y1: number }): void {
   const roi = padBox(bounds, Math.max(8, Math.round(region.lineHeight * 0.5)), width, height);
   const w = roi.x1 - roi.x0;
   const h = roi.y1 - roi.y0;

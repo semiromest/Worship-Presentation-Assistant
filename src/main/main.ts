@@ -1,7 +1,10 @@
 import { PreviewAssets } from './previewAssets';
 import { supportAvailability, supportUrl } from '../shared/support';
-import { mergeProjectorSnapshot } from '../shared/projectorSnapshot';
+import { mergeProjectorSnapshot, type ProjectorFrame } from '../shared/projectorSnapshot';
+import type { ThumbSlideData } from '../shared/thumbnailConfig';
+import type { Presentation } from '../shared/presentation';
 import type { PreviewDeck, PreviewAssetResult } from '../shared/remotePreview';
+import type { ProjectorUpdateMessage, RemoteDebugInfo, RemoteDebugResponse, RemoteNetCandidate } from '../shared/electronApi';
 import { attachAppDialogs, appDialogsReady, showAppDialog } from './appDialogs';
 import { applyPreviewUpdates } from './previewUpdates';
 import { createDesktopService } from './desktopService';
@@ -43,11 +46,13 @@ import {
   systemPreferences,
   net,
   clipboard,
+  MessageChannelMain,
+  utilityProcess,
 } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { canvaService } from './canvaService';
-import { createReadStream, type Stats } from 'node:fs';
+import { createReadStream, readFileSync, type Stats } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -65,19 +70,43 @@ import {
   setPublicTunnelStatusListener,
 } from './cloudflareTunnelService';
 import { initPerfMonitor, mainPerf, recordWs } from './perfMonitor';
+import { McpService } from './mcp/mcpService';
+import { ClientSetup } from './mcp/clientSetup';
+import mcpBridgePowershell from './mcp/bridge.ps1?raw';
+import mcpBridgePerl from './mcp/bridge.pl?raw';
+import { MCP_CLIENT_IDS, MCP_PORT, type McpClientId, type McpClientResult } from '../shared/mcp';
 import { installIpcSenderPolicy } from './ipcSenderPolicy';
 import { hardenAppWindow, isAppDocument } from './windowSecurity';
 import { NdiSender } from './output/ndiSender';
-import { NDI_LYRICS_OUTPUT_ID, NDI_PROGRAM_OUTPUT_ID, NDI_OUTPUT_FPS, NDI_OUTPUT_HEIGHT, NDI_OUTPUT_WIDTH, NDI_SOURCE_NAMES, isVirtualOutputId, type NdiStatus, type NdiStatusMap } from '../shared/virtualOutputs';
+import { registerLiveStream } from './liveStreamIpc';
+import { KEYED_OUTPUT_IDS, NDI_PROGRAM_OUTPUT_ID, NDI_STUDIO_OUTPUT_ID, NDI_OUTPUT_FPS, NDI_OUTPUT_HEIGHT, NDI_OUTPUT_WIDTH, NDI_SOURCE_NAMES, SILENT_OUTPUT_IDS, VIRTUAL_OUTPUT_IDS, isVirtualOutputId, type NdiStatus, type NdiStatusMap } from '../shared/virtualOutputs';
+import { NdiReceiveHub, type ReceiverProcess } from './output/ndiReceiveHub';
+import { RECEIVER_THREADPOOL_SIZE } from './output/ndiReceiverProtocol';
+import { applyGain } from './output/frameScale';
+import { DEFAULT_STUDIO_SCENE, normalizeNdiSource, normalizeStudioScene, studioAndroidNeeds, studioDshowNeeds, studioNdiNeeds, studioPhoneNeeds, type NdiPortTarget, type NdiSourceInfo, type StudioScene } from '../shared/ndiStudio';
+import { PhoneHub } from './output/phoneHub';
+import { DshowHub, type EncodedTarget } from './output/dshowHub';
+import { DSHOW_KEY_PREFIX } from '../shared/dshowCapture';
+import { AtemService } from './blackmagic/atemService';
+import { PanelService } from './blackmagic/panelService';
+import { cameraInputs, type PanelAction } from '../shared/blackmagic';
+import { normalizeLiveSlideWatch, type LiveSlideWatch } from '../shared/liveSource';
+import { AndroidScreenHub } from './output/androidScreenHub';
+import { ANDROID_KEY_PREFIX, normalizeAndroidDevice } from '../shared/androidScreen';
+import { bundledFfmpegPaths, locateFfmpeg } from './stream/ffmpegTools';
+import type { PhoneVideoMessage } from '../shared/phoneLink';
+import { normalizePhoneSource, phoneKey, type PhoneSourceInfo } from '../shared/phoneLink';
 import { readWindowState, writeWindowState } from './windowState';
 import { pathToFileURL } from 'node:url';
 import { isRemoteAuthorized, loadOrCreateRemoteToken, readRemoteSettings, remoteAuthCookie, remoteTokenFromQuery, writeNewRemoteToken, writeRemoteSettings } from './remoteAuth';
 import { createPresetStore, isLiveSavePresetName } from './presetStore';
+import { describeDevice, diagnosePhoneAccess, RemoteAccessLog } from './remoteAccessLog';
 import { localResourceUrlToPath, mediaRefToName } from '../shared/mediaTree';
 import { getMediaLibrary } from './mediaLibrary';
 import { registerGradientService } from './gradientService';
 import { mediaStorageReport, removeUnusedMedia, updateMediaStorageSettings } from './mediaStorage';
 import { createVideoSinks, libraryFileSize, optimizeLibraryImage } from './mediaOptimizer';
+import { mapLimit } from './pptxFontFiles';
 import { resolveSourcePath, translateLibraryImage } from './imageTranslate';
 import { IMAGE_TRANSLATION_INDEX, isImageTranslateLang } from '../shared/imageTranslate';
 import { getOrCreateThumbnail, thumbRefToPath, pruneThumbnailCache } from './mediaThumbnails';
@@ -240,8 +269,8 @@ async function writeFileAtomic(filePath: string, data: string | Uint8Array): Pro
 type ProjectorEntry = {
   displayId: string;
   window: BrowserWindow;
-  pendingPayload: any;
-  lastFrame?: Record<string, any>;
+  pendingPayload: ProjectorFrame | null;
+  lastFrame?: ProjectorFrame;
   receiverToken?: string;
   ready: boolean;
   /** Offscreen output (NDI) with no physical display behind it. */
@@ -370,6 +399,23 @@ let remoteServer: http.Server | null = null;
 let remoteToken: string | null = null;
 let wss: WebSocketServer | null = null;
 let remoteServerError: string | null = null;
+/** Requests from other devices (the phone), for connection diagnostics. */
+const remoteAccess = new RemoteAccessLog();
+let localAddresses: { at: number; set: Set<string> } | null = null;
+const isLocalAddress = (ip: string): boolean => {
+  const now = Date.now();
+  // Adapters change rarely; enumerating them on every request is wasted main-thread work.
+  if (!localAddresses || now - localAddresses.at > 10_000) {
+    localAddresses = { at: now, set: new Set(Object.values(os.networkInterfaces()).flatMap(list => (list ?? []).map(iface => iface.address))) };
+  }
+  return localAddresses.set.has(ip);
+};
+const recordRemoteAccess = (req: http.IncomingMessage, kind: Parameters<RemoteAccessLog['record']>[0]['kind'], detail?: string) => {
+  const ip = (req.socket.remoteAddress ?? '').replace(/^::ffff:/, '');
+  // The diagnostics' own self-tests reach the server over this computer's LAN address: not a phone.
+  if (isLocalAddress(ip)) return;
+  remoteAccess.record({ ip, device: describeDevice(req.headers['user-agent']), kind, detail });
+};
 
 type SlideMeta = { partsMode: boolean; parts: string[] | null; title: string | null };
 interface RemoteStatus {
@@ -595,6 +641,7 @@ function handleRemoteRequest(req: http.IncomingMessage, res: http.ServerResponse
 
   // Aynı ağdaki herkes kumandayı kullanamasın: QR/URL'deki token (ya da sayfanın bıraktığı çerez) zorunlu.
   if (!isRemoteAuthorized(req, remoteToken)) {
+    if (pathname === '/' || pathname === '/remote' || pathname.startsWith('/api/')) recordRemoteAccess(req, 'unauthorized', pathname);
     res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE_HEADERS });
     res.end(REMOTE_UNAUTHORIZED_PAGE);
     return;
@@ -604,8 +651,22 @@ function handleRemoteRequest(req: http.IncomingMessage, res: http.ServerResponse
   if (pathname === '/' || pathname === '/remote') {
     const headers: Record<string, string | number> = { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': REMOTE_PAGE.length, ...NO_STORE_HEADERS };
     if (remoteToken && remoteTokenFromQuery(req.url)) headers['Set-Cookie'] = remoteAuthCookie(remoteToken);
+    recordRemoteAccess(req, 'page');
     res.writeHead(200, headers);
     res.end(REMOTE_PAGE);
+    return;
+  }
+
+  // The phone page reports its own script errors (e.g. syntax an old iOS Safari cannot run).
+  if (pathname === '/api/client-log' && req.method === 'POST') {
+    if (!isSameOrigin(req)) { res.writeHead(403, NO_STORE_HEADERS); res.end(); return; }
+    readBody(req, 2048)
+      .then((body) => {
+        const data = JSON.parse(body) as { message?: unknown } | null;
+        if (typeof data?.message === 'string' && data.message) recordRemoteAccess(req, 'script-error', data.message);
+        res.writeHead(204, NO_STORE_HEADERS); res.end();
+      })
+      .catch(() => { res.writeHead(400, NO_STORE_HEADERS); res.end(); });
     return;
   }
 
@@ -673,6 +734,7 @@ function handleRemoteConnection(client: WsSocket, req: http.IncomingMessage): vo
   if (handleScreenShareConnection(client, req)) return;
 
   if (isTunneled(req) || !isSameOrigin(req) || !isRemoteAuthorized(req, remoteToken)) {
+    if (!isTunneled(req)) recordRemoteAccess(req, 'socket-rejected', !isSameOrigin(req) ? `origin ${req.headers.origin ?? '?'} does not match` : 'missing or old access key');
     client.close(1008, 'Forbidden');
     return;
   }
@@ -683,6 +745,7 @@ function handleRemoteConnection(client: WsSocket, req: http.IncomingMessage): vo
     return;
   }
 
+  recordRemoteAccess(req, 'socket');
   const state: ClientState = { alive: true, stale: false, windowStart: Date.now(), count: 0 };
   wsClients.set(client, state);
   clientsEverConnected++;
@@ -804,18 +867,9 @@ function resetRemotePairing(): string {
 
 // ─── Yerel IPv4 tespiti (puanlı, kısa ömürlü önbellek) ─────────────────────
 
-interface NetCandidate {
-  name: string;
-  address: string;
-  cidr: string | null;
-  mac: string;
-  score: number;
-  internal: boolean;
-  /** VPN / sanal / bağlantı-yerel: telefonun ulaşamayacağı adaptörler. */
-  virtual: boolean;
-}
+type NetCandidate = RemoteNetCandidate;
 
-let remoteDebugInfo: { port: number | null; selectedAddress: string; candidates: NetCandidate[]; timestamp: string | null } = {
+let remoteDebugInfo: RemoteDebugInfo = {
   port: null,
   selectedAddress: '',
   candidates: [],
@@ -1005,8 +1059,11 @@ void videoSinks.clean();
 const refList = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(0, 5000) : []);
 ipcMain.handle('media-optimize:sizes', async (event, refs: unknown) => {
   requireControl(event);
+  const list = refList(refs);
+  // Up to 5000 stats: a few at a time instead of one after another (libraryFileSize never throws).
+  const values = await mapLimit(list, 16, (ref) => libraryFileSize(mediaLibrary, ref));
   const sizes: Record<string, number> = {};
-  for (const ref of refList(refs)) sizes[ref] = await libraryFileSize(mediaLibrary, ref);
+  list.forEach((ref, i) => { sizes[ref] = values[i]; });
   return sizes;
 });
 ipcMain.handle('media-optimize:image', (event, ref: unknown) => { requireControl(event); return optimizeLibraryImage(mediaLibrary, String(ref)); });
@@ -1258,9 +1315,8 @@ function createWindow(): void {
   if(restricted)win.webContents.on('did-start-navigation',(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){practiceRendererReady=false;practiceWorkspaceReady=false;}});
   if (restricted) win.on('page-title-updated', event => event.preventDefault());
 
-  process.env.VITE_DEV_SERVER_URL
-    ? win.loadURL(process.env.VITE_DEV_SERVER_URL)
-    : win.loadFile(path.join(DIST, 'index.html'));
+  if (process.env.VITE_DEV_SERVER_URL) void win.loadURL(process.env.VITE_DEV_SERVER_URL);
+  else void win.loadFile(path.join(DIST, 'index.html'));
 
   let shown = false;
   const reveal = () => {
@@ -1311,8 +1367,14 @@ function createWindow(): void {
 const PROJECTOR_NAV_NEXT = new Set(['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'j', 'J']);
 const PROJECTOR_NAV_PREV = new Set(['ArrowLeft', 'ArrowUp', 'PageUp', 'k', 'K']);
 
-function createProjectorWindow(requestedDisplayId?: string, initialData?: any): boolean {
+/** Projector payloads arrive from the renderer over IPC: only plain objects are used. */
+function projectorPayload(value: unknown): ProjectorUpdateMessage | null {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as ProjectorUpdateMessage) : null;
+}
+
+function createProjectorWindow(requestedDisplayId?: string, initialData?: unknown): boolean {
   if (restricted) return false;
+  const initial = projectorPayload(initialData);
   const display = getRawDisplay(requestedDisplayId);
   if (!display) return false;
 
@@ -1354,8 +1416,8 @@ function createProjectorWindow(requestedDisplayId?: string, initialData?: any): 
   const entry: ProjectorEntry = {
     displayId,
     window: projectorWindow,
-    pendingPayload: initialData ?? null,
-    lastFrame: initialData?.fullPresentation ? initialData : undefined,
+    pendingPayload: initial,
+    lastFrame: initial?.fullPresentation ? initial : undefined,
     ready: false,
   };
   projectorWindows.set(displayId, entry);
@@ -1393,13 +1455,12 @@ function createProjectorWindow(requestedDisplayId?: string, initialData?: any): 
   // view from the very first paint (no projector flash in a stage window).
   // Mid-session mode switches are applied via projector-update → outputMode.
   const initialOutputMode =
-    initialData && typeof initialData === 'object' && (initialData as any).outputMode === 'stage' ? 'stage' : 'follow';
+    initial?.outputMode === 'stage' ? 'stage' : 'follow';
   const query = `mode=projector&displayId=${encodeURIComponent(displayId)}&outputMode=${encodeURIComponent(initialOutputMode)}`;
-  process.env.VITE_DEV_SERVER_URL
-    ? projectorWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}?${query}`)
-    : projectorWindow.loadFile(path.join(DIST, 'index.html'), {
-        query: { mode: 'projector', displayId, outputMode: initialOutputMode },
-      });
+  if (process.env.VITE_DEV_SERVER_URL) void projectorWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}?${query}`);
+  else void projectorWindow.loadFile(path.join(DIST, 'index.html'), {
+    query: { mode: 'projector', displayId, outputMode: initialOutputMode },
+  });
 
   // Keyboard bridge: the projector window frequently holds focus. Keep the
   // existing global navigation behavior so the normal single-screen workflow
@@ -1452,6 +1513,37 @@ function createProjectorWindow(requestedDisplayId?: string, initialData?: any): 
 // ─── Virtual (offscreen) outputs: NDI program and lyrics ────────────────────
 
 const ndiSenders = new Map<string, NdiSender>();
+/** Live streaming to YouTube/Facebook/Instagram/RTMP: taps the same paints and program sound as NDI. */
+const liveStream = registerLiveStream({
+  outputWindow: (outputId) => projectorWindows.get(outputId)?.window,
+  sendToControl: (channel, payload) => sendToControl(channel, payload),
+  requireControl: (event) => requireControl(event),
+  showOpenDialog: (options) => showOpenDialogOwned(options),
+  inputSize: { width: NDI_OUTPUT_WIDTH, height: NDI_OUTPUT_HEIGHT },
+});
+/**
+ * Whether the studio scene is also published as an NDI source (for OBS and other receivers). Off by
+ * default: the studio renders, previews and streams without it.
+ */
+let studioNdiNetwork: boolean | null = null;
+const studioOutputFile = () => path.join(app.getPath('userData'), 'studio-output.json');
+async function loadStudioNdiNetwork(): Promise<boolean> {
+  if (studioNdiNetwork === null) {
+    const saved = await fs.readFile(studioOutputFile(), 'utf8').then((text) => JSON.parse(text) as { ndi?: unknown }).catch(() => null);
+    if (studioNdiNetwork === null) {
+      studioNdiNetwork = saved?.ndi === true;
+      // A studio opened before the setting was read started unpublished.
+      if (studioNdiNetwork) ndiSenders.get(NDI_STUDIO_OUTPUT_ID)?.setNetwork(true);
+    }
+  }
+  return studioNdiNetwork;
+}
+void app.whenReady().then(() => loadStudioNdiNetwork());
+/** Program sound for an output: the stream gets a copy first (the NDI sender takes the block). */
+function pushOutputAudio(outputId: string, sender: NdiSender | undefined, source: string, block: Float32Array): void {
+  liveStream.pushAudio(outputId, source, block);
+  sender?.pushAudio(source, block);
+}
 let ndiStatus: NdiStatusMap = {};
 function publishNdiStatus(outputId: string, status: NdiStatus): void {
   ndiStatus = { ...ndiStatus, [outputId]: status };
@@ -1464,9 +1556,12 @@ function publishNdiStatus(outputId: string, status: NdiStatus): void {
  * audience screen would, independent of which physical displays are connected. The lyrics output
  * renders only the text layer on a transparent page and sends straight (non-premultiplied) alpha.
  */
-function createVirtualOutputWindow(outputId: string, initialData?: any): boolean {
+function createVirtualOutputWindow(outputId: string, initialData?: unknown): boolean {
   if (restricted || !isVirtualOutputId(outputId)) return false;
-  const lyrics = outputId === NDI_LYRICS_OUTPUT_ID;
+  const initial = projectorPayload(initialData);
+  // Key layers (lyrics, captions, studio) render on a transparent page and send straight alpha.
+  const keyed = KEYED_OUTPUT_IDS.includes(outputId);
+  const withAudio = !SILENT_OUTPUT_IDS.includes(outputId);
   if (projectorWindows.has(outputId)) return true;
 
   const outputWindow = new BrowserWindow({
@@ -1477,7 +1572,7 @@ function createVirtualOutputWindow(outputId: string, initialData?: any): boolean
     // Without this the window is clipped to the work area (1040 px tall above a taskbar).
     enableLargerThanScreen: true,
     frame: false,
-    ...(lyrics ? { transparent: true, backgroundColor: '#00000000' } : { backgroundColor: '#000000' }),
+    ...(keyed ? { transparent: true, backgroundColor: '#00000000' } : { backgroundColor: '#000000' }),
     webPreferences: {
       offscreen: true,
       backgroundThrottling: false,
@@ -1490,32 +1585,41 @@ function createVirtualOutputWindow(outputId: string, initialData?: any): boolean
     },
   });
   outputWindow.setContentSize(NDI_OUTPUT_WIDTH, NDI_OUTPUT_HEIGHT);
-  outputWindow.webContents.setFrameRate(NDI_OUTPUT_FPS);
-  // Local speakers: see updateProgramLocalAudio. The lyrics layer is always silent.
+  // The studio paints at 60 Hz so each camera frame is painted as soon as it is drawn, instead of
+  // waiting for (and beating against) a 30 Hz paint clock; the sender coalesces paints to its rate.
+  outputWindow.webContents.setFrameRate(outputId === NDI_STUDIO_OUTPUT_ID ? 60 : NDI_OUTPUT_FPS);
+  // Local speakers: see updateProgramLocalAudio. Lyrics and captions layers are always silent.
   outputWindow.webContents.setAudioMuted(true);
   hardenAppWindow(outputWindow.webContents, appDocumentUrl);
 
   const entry: ProjectorEntry = {
     displayId: outputId,
     window: outputWindow,
-    pendingPayload: initialData ?? null,
-    lastFrame: initialData?.fullPresentation ? initialData : undefined,
+    pendingPayload: initial,
+    lastFrame: initial?.fullPresentation ? initial : undefined,
     ready: false,
     virtual: true,
   };
   projectorWindows.set(outputId, entry);
   outputWindow.webContents.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
     if (mainFrame && !inPlace) { entry.ready = false; entry.pendingPayload = entry.lastFrame ?? null; entry.receiverToken = undefined; }
+    // A reloaded page asks for its NDI port again; the old one belongs to the page that is gone.
+    if (mainFrame && !inPlace) dropNdiPortConsumer(outputWindow.webContents);
   });
 
   const sender = new NdiSender({
-    name: NDI_SOURCE_NAMES[outputId], fps: NDI_OUTPUT_FPS, straightAlpha: lyrics, audio: !lyrics, onStatus: (status) => publishNdiStatus(outputId, status),
+    name: NDI_SOURCE_NAMES[outputId], fps: NDI_OUTPUT_FPS, straightAlpha: keyed, audio: withAudio, onStatus: (status) => publishNdiStatus(outputId, status),
     onNeedFrame: () => { if (!outputWindow.isDestroyed()) outputWindow.webContents.invalidate(); },
+    // The studio relays cameras: frames keep their own cadence rather than a second 30 Hz clock. Paints
+    // are only capped (12 ms) against bursts: a longer hold would drop camera frames that paint early.
+    ...(outputId === NDI_STUDIO_OUTPUT_ID ? { pacing: 'follow' as const, minPushIntervalMs: 12, network: studioNdiNetwork === true } : {}),
+    onPreview: (frame) => sendToControl('ndi:output-frame', { outputId, ...frame }),
   });
   ndiSenders.get(outputId)?.stop();
   ndiSenders.set(outputId, sender);
   sender.start();
-  outputWindow.webContents.on('paint', (_event, _dirty, image) => sender.pushImage(image));
+  applyOutputPreview(outputId, sender);
+  outputWindow.webContents.on('paint', (_event, _dirty, image) => { sender.pushImage(image); liveStream.pushImage(outputId, image); });
 
   // Same recovery rule as projector windows: reload a crashed renderer, at most 3 times a minute.
   const crashTimes: number[] = [];
@@ -1534,12 +1638,16 @@ function createVirtualOutputWindow(outputId: string, initialData?: any): boolean
   else void outputWindow.loadFile(path.join(DIST, 'index.html'), { query });
 
   updateProgramLocalAudio();
+  if (outputId === NDI_STUDIO_OUTPUT_ID) syncStudioNeeds();
 
   outputWindow.on('closed', () => {
     if (ndiSenders.get(outputId) === sender) { sender.stop(); ndiSenders.delete(outputId); }
+    liveStream.sourceClosed(outputId);
     if (projectorWindows.get(outputId)?.window === outputWindow) projectorWindows.delete(outputId);
+    if (outputId === NDI_STUDIO_OUTPUT_ID) syncStudioNeeds();
     sendToControl('projector-closed', { displayId: outputId });
     sendProjectorOutputStatus();
+    updateProgramLocalAudio();
   });
 
   sendProjectorOutputStatus();
@@ -1552,20 +1660,416 @@ function createVirtualOutputWindow(outputId: string, initialData?: any): boolean
  * still hears what the stream carries. The NDI audio itself is captured either way.
  */
 function updateProgramLocalAudio(): void {
-  const program = projectorWindows.get(NDI_PROGRAM_OUTPUT_ID);
-  if (!program || program.window.isDestroyed()) return;
   const audienceScreen = [...projectorWindows.values()].some((entry) => !entry.virtual && !entry.window.isDestroyed() && entry.lastFrame?.outputMode !== 'stage');
-  program.window.webContents.setAudioMuted(audienceScreen);
+  const program = projectorWindows.get(NDI_PROGRAM_OUTPUT_ID);
+  const programLive = !!program && !program.window.isDestroyed();
+  if (programLive) program.window.webContents.setAudioMuted(audienceScreen);
+  // The studio scene plays its presentation videos locally only when it is the only audience output.
+  // Its microphone never reaches the local speakers (no feedback loop).
+  const studio = projectorWindows.get(NDI_STUDIO_OUTPUT_ID);
+  if (studio && !studio.window.isDestroyed()) studio.window.webContents.setAudioMuted(audienceScreen || programLive);
 }
 
 const PROGRAM_AUDIO_MAX_SAMPLES = 2 * 4096;
+const isWindowSender = (entry: ProjectorEntry | undefined, sender: Electron.WebContents) =>
+  !!entry && !entry.window.isDestroyed() && sender === entry.window.webContents;
 ipcMain.on('program-audio:pcm', (event, source: unknown, block: unknown) => {
-  const sender = ndiSenders.get(NDI_PROGRAM_OUTPUT_ID);
-  if (!sender || !(block instanceof Float32Array) || block.length === 0 || block.length > PROGRAM_AUDIO_MAX_SAMPLES || block.length % 2) return;
-  // Each source may only come from its own window: video from the program window, music from control.
-  const program = projectorWindows.get(NDI_PROGRAM_OUTPUT_ID);
-  if (source === 'video' && program && !program.window.isDestroyed() && event.sender === program.window.webContents) sender.pushAudio('video', block);
-  else if (source === 'music' && win && !win.isDestroyed() && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame) sender.pushAudio('music', block);
+  if (!(block instanceof Float32Array) || block.length === 0 || block.length > PROGRAM_AUDIO_MAX_SAMPLES || block.length % 2) return;
+  const programSender = ndiSenders.get(NDI_PROGRAM_OUTPUT_ID);
+  const studioSender = ndiSenders.get(NDI_STUDIO_OUTPUT_ID);
+  // Each source may only come from its own window: video from an output window, music from control,
+  // the microphone from the studio window. pushAudio transfers the block, so a second consumer gets a copy.
+  if (source === 'video') {
+    if (programSender && isWindowSender(projectorWindows.get(NDI_PROGRAM_OUTPUT_ID), event.sender)) pushOutputAudio(NDI_PROGRAM_OUTPUT_ID, programSender, 'video', block);
+    else if (studioSender && studioScene.audio.program && isWindowSender(projectorWindows.get(NDI_STUDIO_OUTPUT_ID), event.sender)) pushOutputAudio(NDI_STUDIO_OUTPUT_ID, studioSender, 'video', block);
+  } else if (source === 'music' && win && !win.isDestroyed() && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame) {
+    if (studioSender && studioScene.audio.music) pushOutputAudio(NDI_STUDIO_OUTPUT_ID, studioSender, 'music', programSender ? block.slice() : block);
+    if (programSender) pushOutputAudio(NDI_PROGRAM_OUTPUT_ID, programSender, 'music', block);
+  } else if (source === 'mic' && studioSender && isWindowSender(projectorWindows.get(NDI_STUDIO_OUTPUT_ID), event.sender)) {
+    pushOutputAudio(NDI_STUDIO_OUTPUT_ID, studioSender, 'mic', block);
+  }
+});
+
+// ─── NDI Studio: received sources, scene, previews ───────────────────────────
+
+let studioScene: StudioScene = DEFAULT_STUDIO_SCENE;
+/**
+ * Windows that get received NDI video straight from the receiver process (a utility process), so the
+ * main thread never copies frames: the studio output window (full frames) and the control window
+ * (thumbnails and the live studio monitor). Each asks with ndi:connect once its listener is ready.
+ */
+const ndiPortConsumers = new Map<NdiPortTarget, Electron.WebContents>();
+
+/** Gives `target`'s window a fresh MessagePort to the receiver process, when one runs. */
+function connectNdiPort(target: NdiPortTarget): void {
+  const contents = ndiPortConsumers.get(target);
+  if (!contents || contents.isDestroyed() || !ndiHub.running) return;
+  const { port1, port2 } = new MessageChannelMain();
+  if (!ndiHub.attach(target, port1)) { port1.close(); port2.close(); return; }
+  contents.postMessage('ndi:port', target, [port2]);
+}
+
+/**
+ * Windows that show live-source slides (projectors, NDI Program, the studio's presentation layer, the
+ * control preview). Each gets its own port; the receiver process sends slide sources to all of them.
+ */
+const ndiSlidePorts = new Map<number, Electron.WebContents>();
+
+function connectNdiSlidePort(contents: Electron.WebContents): void {
+  if (contents.isDestroyed() || !ndiHub.running) return;
+  const { port1, port2 } = new MessageChannelMain();
+  if (!ndiHub.attach('slides', port1, contents.id)) { port1.close(); port2.close(); return; }
+  contents.postMessage('ndi:port', 'slides', [port2]);
+}
+
+function dropNdiPortConsumer(contents: Electron.WebContents): void {
+  for (const [target, consumer] of ndiPortConsumers) if (consumer === contents) ndiPortConsumers.delete(target);
+}
+
+ipcMain.handle('ndi:connect', (event, target: unknown) => {
+  if (target === 'slides') {
+    // Any output window (the sender policy admits only the control window and outputs).
+    const contents = event.sender;
+    if (!ndiSlidePorts.has(contents.id)) {
+      ndiSlidePorts.set(contents.id, contents);
+      const id = contents.id;
+      contents.once('destroyed', () => { ndiSlidePorts.delete(id); ndiHub.detachSlides(id); });
+    }
+    connectNdiSlidePort(contents);
+    return true;
+  }
+  if (target === 'control') requireControl(event);
+  else if (target !== 'studio' || !isWindowSender(projectorWindows.get(NDI_STUDIO_OUTPUT_ID), event.sender)) throw new Error('Unauthorized NDI port request');
+  const contents = event.sender;
+  if (ndiPortConsumers.get(target) !== contents) {
+    ndiPortConsumers.set(target, contents);
+    contents.once('destroyed', () => { if (ndiPortConsumers.get(target) === contents) ndiPortConsumers.delete(target); });
+  }
+  connectNdiPort(target);
+  return true;
+});
+
+function createNdiReceiverProcess(): ReceiverProcess {
+  const child = utilityProcess.fork(path.join(__dirname, 'ndiReceiverWorker.js'), [], {
+    serviceName: 'presenter-ndi-receiver',
+    // Blocking receives (one per studio source) each hold a libuv pool thread while they wait.
+    env: { ...process.env, UV_THREADPOOL_SIZE: String(RECEIVER_THREADPOOL_SIZE) },
+  });
+  return {
+    postMessage: (message, ports) => child.postMessage(message, ports),
+    on: (event: 'message' | 'exit', listener: (value: never) => void) => { child.on(event as 'message', listener as (message: unknown) => void); },
+    kill: () => { child.kill(); },
+  } as ReceiverProcess;
+}
+
+const NDI_AUDIO_CHUNK = 2048;
+const ndiHub = new NdiReceiveHub({
+  onState: (state) => sendToControl('ndi:receive-state', state),
+  createProcess: createNdiReceiverProcess,
+  // A new receiver process (first start, restart after a crash) needs the windows' ports again.
+  onSpawn: () => {
+    for (const target of ndiPortConsumers.keys()) connectNdiPort(target);
+    for (const contents of ndiSlidePorts.values()) connectNdiSlidePort(contents);
+  },
+  onAudio: (source, block) => {
+    const sender = ndiSenders.get(NDI_STUDIO_OUTPUT_ID);
+    if (!sender || source !== studioScene.audio.ndiSource) return;
+    applyGain(block, studioScene.audio.ndiGain);
+    // The sender takes blocks of at most 4096 frames; a late tick can bring up to 100 ms.
+    const frames = block.length / 2;
+    for (let offset = 0; offset < frames; offset += NDI_AUDIO_CHUNK) {
+      const n = Math.min(NDI_AUDIO_CHUNK, frames - offset);
+      const chunk = new Float32Array(n * 2);
+      chunk.set(block.subarray(offset, offset + n), 0);
+      chunk.set(block.subarray(frames + offset, frames + offset + n), n);
+      pushOutputAudio(NDI_STUDIO_OUTPUT_ID, sender, 'ndi', chunk);
+    }
+  },
+});
+
+/**
+ * Phone cameras (Kadraj app): compressed video goes to the windows that show it, which decode it
+ * themselves; the phone chosen as the studio's sound joins the studio mix like an NDI source.
+ */
+const knownPhonesFile = () => path.join(app.getPath('userData'), 'known-phones.json');
+const phoneHub = new PhoneHub({
+  // Phones found or added on this computer: only these are connected to (not addresses from a file).
+  known: {
+    load: () => {
+      try {
+        const value = JSON.parse(readFileSync(knownPhonesFile(), 'utf8')) as unknown;
+        return Array.isArray(value) ? value.filter((key): key is string => typeof key === 'string' && key.length <= 300) : [];
+      } catch { return []; }
+    },
+    save: (keys) => { void fs.writeFile(knownPhonesFile(), JSON.stringify(keys)).catch((error: unknown) => console.warn('[phone] could not save known phones:', error)); },
+  },
+  onState: (state) => sendToControl('phone:state', state),
+  onVideo: (target, message) => routeEncodedVideo(target, message, phoneHub.wants(message.key)),
+  onAudio: (block) => {
+    const sender = ndiSenders.get(NDI_STUDIO_OUTPUT_ID);
+    if (!sender) return;
+    applyGain(block, studioScene.audio.ndiGain);
+    pushOutputAudio(NDI_STUDIO_OUTPUT_ID, sender, 'ndi', block);
+  },
+});
+
+/**
+ * Compressed video (phone cameras, capture cards through ffmpeg) to the windows that decode it. A slide
+ * window that already gets the source as the studio or the control window is skipped: one decoder per
+ * source per window.
+ */
+function routeEncodedVideo(target: EncodedTarget, message: PhoneVideoMessage, wants: { studio: boolean; control: boolean }): void {
+  const studio = projectorWindows.get(NDI_STUDIO_OUTPUT_ID);
+  const studioContents = studio && !studio.window.isDestroyed() ? studio.window.webContents : null;
+  if (target === 'studio') { studioContents?.send('phone:video', message); return; }
+  if (target === 'control') { sendToControl('phone:video', message); return; }
+  for (const [contents, watch] of liveSlideWatches) {
+    if (contents.isDestroyed()) continue;
+    if (wants.studio && contents === studioContents) continue;
+    if (wants.control && win && contents === win.webContents) continue;
+    const used = message.key.startsWith(DSHOW_KEY_PREFIX)
+      ? watch.dshow.some((d) => DSHOW_KEY_PREFIX + d.name === message.key)
+      : message.key.startsWith(ANDROID_KEY_PREFIX)
+        ? watch.android.some((serial) => ANDROID_KEY_PREFIX + serial === message.key)
+        : watch.phones.some((p) => phoneKey(p) === message.key);
+    if (used) contents.send('phone:video', message);
+  }
+}
+
+/** Capture cards through the bundled ffmpeg's DirectShow input (DeckLink and other WDM cards). */
+const dshowHub = new DshowHub({
+  locateFfmpeg: async () => {
+    const appRoot = app.getAppPath().replace(/app\.asar$/, '');
+    const found = await locateFfmpeg([
+      ...bundledFfmpegPaths(app.isPackaged ? process.resourcesPath : undefined, app.isPackaged ? appRoot : app.getAppPath()),
+      process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg',
+    ]);
+    return found?.path ?? null;
+  },
+  onVideo: (target, message) => routeEncodedVideo(target, message, dshowHub.wants(message.key)),
+  onState: (state) => sendToControl('capture:state', state),
+});
+ipcMain.handle('capture:list', async (event) => { requireControl(event); return dshowHub.listDevices(); });
+ipcMain.handle('capture:state', (event) => { requireControl(event); return dshowHub.getState(); });
+ipcMain.handle('capture:set-previews', (event, names: unknown) => {
+  requireControl(event);
+  dshowHub.setPreviews(Array.isArray(names) ? names.filter((n): n is string => typeof n === 'string' && n.length <= 256) : []);
+  return true;
+});
+
+/** Blackmagic hardware: an ATEM switcher on the network (with camera control) and USB panels. */
+const atemService = new AtemService({
+  onState: (snapshot) => {
+    sendToControl('atem:state', snapshot);
+    panelService.setTally(snapshot);
+  },
+});
+const panelService = new PanelService({
+  onState: (state) => sendToControl('bm-panel:state', state),
+  onAction: (action) => runPanelAction(action),
+});
+function runPanelAction(action: PanelAction): void {
+  const quiet = (p: Promise<unknown>) => { p.catch((e: unknown) => console.warn('[atem] panel command failed:', e)); };
+  switch (action.type) {
+    case 'slide': forwardRemoteAction(action.direction, undefined); return;
+    case 'blackout': forwardRemoteAction('blackout', undefined); return;
+    case 'scene': if (!nativeDialogBusy()) sendToControl('bm-panel:action', action); return;
+    case 'atem': quiet(atemService.command({ type: action.command, me: 0 })); return;
+    case 'atem-input': {
+      const input = cameraInputs(atemService.getState())[action.index];
+      if (input) quiet(atemService.command({ type: action.bus, me: 0, input: input.id }));
+      return;
+    }
+  }
+}
+ipcMain.handle('atem:state', (event) => { requireControl(event); return atemService.getState(); });
+ipcMain.handle('atem:connect', (event, address: unknown) => { requireControl(event); return atemService.connect(address); });
+ipcMain.handle('atem:disconnect', (event) => { requireControl(event); return atemService.disconnect(); });
+ipcMain.handle('atem:command', (event, command: unknown) => { requireControl(event); return atemService.command(command); });
+ipcMain.handle('atem:camera', (event, command: unknown) => { requireControl(event); return atemService.camera(command); });
+ipcMain.handle('bm-panel:state', (event) => { requireControl(event); return panelService.getState(); });
+ipcMain.handle('bm-panel:set-enabled', (event, enabled: unknown) => { requireControl(event); return panelService.setEnabled(enabled === true); });
+
+/** What each window's live-source slides need from main (NDI, phones, ffmpeg captures). */
+const liveSlideWatches = new Map<Electron.WebContents, LiveSlideWatch>();
+function syncLiveSlideNeeds(): void {
+  const ndi = new Map<string, NdiSourceInfo>();
+  const phones = new Map<string, PhoneSourceInfo>();
+  const dshow = new Map<string, LiveSlideWatch['dshow'][number]>();
+  const android = new Set<string>();
+  for (const [contents, watch] of liveSlideWatches) {
+    if (contents.isDestroyed()) continue;
+    for (const serial of watch.android) android.add(serial);
+    for (const s of watch.ndi) ndi.set(s.name, s);
+    for (const p of watch.phones) phones.set(phoneKey(p), p);
+    for (const d of watch.dshow) if (!dshow.has(d.name) || d.format) dshow.set(d.name, d);
+  }
+  ndiHub.setSlideNeeds([...ndi.values()]);
+  phoneHub.setSlideNeeds([...phones.values()]);
+  dshowHub.setSlideNeeds([...dshow.values()]);
+  androidHub.setSlideNeeds([...android]);
+}
+ipcMain.handle('live-slide:watch', (event, value: unknown) => {
+  const contents = event.sender;
+  const watch = normalizeLiveSlideWatch(value);
+  const empty = !watch.ndi.length && !watch.phones.length && !watch.dshow.length && !watch.android.length;
+  if (empty) liveSlideWatches.delete(contents);
+  else {
+    if (!liveSlideWatches.has(contents)) contents.once('destroyed', () => { liveSlideWatches.delete(contents); syncLiveSlideNeeds(); });
+    liveSlideWatches.set(contents, watch);
+  }
+  syncLiveSlideNeeds();
+  return true;
+});
+/** A window captured by title (a mirrored phone): its current desktop source id, or ''. */
+ipcMain.handle('desktop:resolve-window', async (_event, name: unknown) => {
+  if (typeof name !== 'string' || !name || name.length > 200) return '';
+  try {
+    const sources = await desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 0, height: 0 }, fetchWindowIcons: false });
+    return sources.find((s) => s.name === name)?.id ?? '';
+  } catch { return ''; }
+});
+
+/**
+ * Android phone screens over USB, built in (see output/androidScreenHub.ts): no adb.exe, no scrcpy
+ * app. scrcpy-server ships in resources/scrcpy-server (scripts/fetch-scrcpy-server.cjs).
+ */
+const androidHub = new AndroidScreenHub({
+  serverPath: app.isPackaged
+    ? path.join(process.resourcesPath, 'scrcpy-server', 'scrcpy-server')
+    : path.join(app.getAppPath(), 'resources', 'scrcpy-server', 'scrcpy-server'),
+  keyFile: path.join(app.getPath('userData'), 'adbkey.pk8'),
+  onVideo: (target, message) => routeEncodedVideo(target, message, androidHub.wants(message.key)),
+  onState: (state) => sendToControl('android:state', state),
+});
+ipcMain.handle('android:state', (event) => { requireControl(event); return androidHub.getState(); });
+ipcMain.handle('android:list', async (event) => { requireControl(event); return androidHub.list(); });
+ipcMain.handle('android:set-previews', (event, serials: unknown) => {
+  requireControl(event);
+  const list = Array.isArray(serials) ? serials.map((serial) => normalizeAndroidDevice({ serial })?.serial).filter((x): x is string => !!x) : [];
+  androidHub.setPreviews(list);
+  return true;
+});
+ipcMain.handle('desktop:open-projection-settings', (event) => {
+  requireControl(event);
+  if (process.platform === 'win32') void shell.openExternal('ms-settings:project');
+  return process.platform === 'win32';
+});
+
+const phoneSources = (value: unknown): PhoneSourceInfo[] =>
+  (Array.isArray(value) ? value : []).map(normalizePhoneSource).filter((s): s is PhoneSourceInfo => !!s).slice(0, 16);
+
+ipcMain.handle('phone:state', (event) => { requireControl(event); return phoneHub.getState(); });
+ipcMain.handle('phone:set-discovery', (event, enabled: unknown) => { requireControl(event); phoneHub.setDiscovery(enabled === true); return true; });
+ipcMain.handle('phone:set-previews', (event, sources: unknown) => { requireControl(event); phoneHub.setPreviews(phoneSources(sources)); return true; });
+ipcMain.handle('phone:add', (event, source: unknown) => {
+  requireControl(event);
+  const phone = normalizePhoneSource(source);
+  if (phone) phoneHub.addManual(phone);
+  return !!phone;
+});
+ipcMain.handle('phone:control', (event, source: unknown, command: unknown) => {
+  requireControl(event);
+  const phone = normalizePhoneSource(source);
+  const c = command && typeof command === 'object' ? command as Record<string, unknown> : null;
+  if (!phone || !c || !['zoom', 'exposure', 'torch', 'focus', 'keyframe'].includes(String(c.cmd))) return false;
+  phoneHub.sendControl(phoneKey(phone), c);
+  return true;
+});
+// A window whose decoder has no keyframe yet (it just started, or it lost one) asks for one.
+ipcMain.on('phone:keyframe', (event, key: unknown) => {
+  if (typeof key !== 'string' || key.length > 300) return;
+  // Only windows that decode phone/Android video: control, the studio, or one showing live-source slides.
+  const contents = event.sender;
+  const allowed = (win && !win.isDestroyed() && contents === win.webContents)
+    || isWindowSender(projectorWindows.get(NDI_STUDIO_OUTPUT_ID), contents)
+    || liveSlideWatches.has(contents);
+  if (!allowed) return;
+  if (key.startsWith(ANDROID_KEY_PREFIX)) androidHub.requestKeyframe(key);
+  else phoneHub.requestKeyframe(key);
+});
+
+/** The studio window receives only while it is open; the scene says which sources it shows and hears. */
+function syncStudioNeeds(): void {
+  const studio = projectorWindows.get(NDI_STUDIO_OUTPUT_ID);
+  if (!studio || studio.window.isDestroyed()) { ndiHub.setStudioNeeds([], null); phoneHub.setStudioNeeds([], null); dshowHub.setStudioNeeds([]); androidHub.setStudioNeeds([]); return; }
+  dshowHub.setStudioNeeds(studioDshowNeeds(studioScene));
+  androidHub.setStudioNeeds(studioAndroidNeeds(studioScene));
+  const phones = studioPhoneNeeds(studioScene);
+  phoneHub.setStudioNeeds(phones.video, phones.audio);
+  const needs = studioNdiNeeds(studioScene);
+  const resolve = (name: string): NdiSourceInfo => needs.sources.get(name) ?? { name };
+  ndiHub.setStudioNeeds(needs.video.map(resolve), needs.audio ? resolve(needs.audio) : null);
+}
+
+ipcMain.handle('ndi-studio:get-scene', () => studioScene);
+ipcMain.handle('ndi-studio:get-network', async (event) => { requireControl(event); return loadStudioNdiNetwork(); });
+ipcMain.handle('ndi-studio:set-network', async (event, on: unknown) => {
+  requireControl(event);
+  if (typeof on !== 'boolean') throw new Error('Invalid value');
+  studioNdiNetwork = on;
+  ndiSenders.get(NDI_STUDIO_OUTPUT_ID)?.setNetwork(on);
+  sendToControl('ndi-studio:network', on);
+  await fs.writeFile(studioOutputFile(), JSON.stringify({ ndi: on }))
+    .catch((error: unknown) => console.warn('[ndi-studio] could not save the network setting:', error));
+  return on;
+});
+ipcMain.handle('ndi-studio:set-scene', (event, scene: unknown) => {
+  requireControl(event);
+  studioScene = normalizeStudioScene(scene);
+  const studio = projectorWindows.get(NDI_STUDIO_OUTPUT_ID);
+  if (studio && !studio.window.isDestroyed()) studio.window.webContents.send('ndi-studio:scene', studioScene);
+  syncStudioNeeds();
+  if (process.platform === 'darwin') {
+    // macOS opens a camera/microphone only after OS consent; ask before the studio window needs it.
+    if (studioScene.layers.some((layer) => layer.kind === 'camera') && systemPreferences.getMediaAccessStatus('camera') === 'not-determined') systemPreferences.askForMediaAccess('camera').catch(() => {});
+    if (studioScene.audio.micDeviceId && systemPreferences.getMediaAccessStatus('microphone') === 'not-determined') systemPreferences.askForMediaAccess('microphone').catch(() => {});
+  }
+  return studioScene;
+});
+ipcMain.handle('ndi:receive-state', (event) => { requireControl(event); return ndiHub.getState(); });
+ipcMain.handle('ndi:set-discovery', (event, enabled: unknown) => {
+  requireControl(event);
+  ndiHub.setDiscovery(enabled === true);
+  return true;
+});
+ipcMain.handle('ndi:set-previews', (event, request: unknown) => {
+  requireControl(event);
+  // { sources, live }: `live` names the sources the studio monitor shows (every frame, not thumbnails).
+  const { sources, live } = (Array.isArray(request) ? { sources: request, live: [] } : request ?? {}) as { sources?: unknown; live?: unknown };
+  const list = Array.isArray(sources) ? sources.map(normalizeNdiSource).filter((s): s is NdiSourceInfo => !!s) : [];
+  const liveNames = Array.isArray(live) ? live.filter((name): name is string => typeof name === 'string') : [];
+  ndiHub.setPreviews(list, liveNames);
+  return true;
+});
+ipcMain.handle('ndi:retry', (event) => { requireControl(event); ndiHub.retry(); return true; });
+
+/**
+ * Pictures of what each NDI output sends, for the NDI page (only while it is open). The sender
+ * workers scale them from the frame they send, so the main thread neither resizes nor encodes; the
+ * output the studio monitor shows gets every frame, the cards a few per second.
+ */
+let outputPreviews: { enabled: boolean; live: string | null } = { enabled: false, live: null };
+function applyOutputPreview(outputId: string, sender = ndiSenders.get(outputId)): void {
+  if (!sender) return;
+  if (!outputPreviews.enabled) sender.setPreview(0);
+  else if (outputPreviews.live === outputId) sender.setPreview(1000 / NDI_OUTPUT_FPS, 640, 360);
+  else sender.setPreview(250, 384, 216);
+}
+ipcMain.handle('ndi:output-previews', (event, request: unknown) => {
+  requireControl(event);
+  const value = (typeof request === 'object' && request ? request : { enabled: request }) as { enabled?: unknown; live?: unknown };
+  const wasEnabled = outputPreviews.enabled;
+  outputPreviews = { enabled: value.enabled === true, live: typeof value.live === 'string' && isVirtualOutputId(value.live) ? value.live : null };
+  for (const id of VIRTUAL_OUTPUT_IDS) applyOutputPreview(id);
+  if (outputPreviews.enabled && !wasEnabled) {
+    // Offscreen windows paint only on change: ask every output for a fresh frame.
+    for (const id of VIRTUAL_OUTPUT_IDS) {
+      const entry = projectorWindows.get(id);
+      if (entry && !entry.window.isDestroyed()) entry.window.webContents.invalidate();
+    }
+  }
+  return true;
 });
 
 ipcMain.on('projector-ready', (event, _displayId?: string, receiverToken?: unknown) => {
@@ -1718,8 +2222,8 @@ async function serveMediaFile(url: string, request: Request, immutable = false):
 // and for screen capture via getUserMedia({ chromeMediaSource: 'desktop' })
 // (the ScreenCaptureRenderer path). Without an explicit handler here,
 // Chromium's default varies by platform — on macOS apps are denied by default.
-// We grant the 'media' permission (microphone + the existing screen-capture
-// flow; the app never uses the camera) and, on macOS, additionally request the
+// We grant the 'media' permission (microphone, the screen-capture flow and the
+// NDI Studio cameras) and, on macOS, additionally request the
 // OS consent via systemPreferences.askForMediaAccess so the mic actually opens.
 function setupMediaPermissionHandlers(): void {
   if (restricted) return;
@@ -1727,7 +2231,7 @@ function setupMediaPermissionHandlers(): void {
 
   ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
     // 'media' covers both getUserMedia microphone requests and the app's own
-    // screen-capture stream. Everything else (camera, geolocation,
+    // screen-capture stream, and NDI Studio cameras. Everything else (geolocation,
     // notifications, …) stays denied — and 'media' only for our own windows.
     callback(permission === 'media' && isAppMediaRequester(webContents, details.requestingUrl));
   });
@@ -1836,6 +2340,10 @@ app.whenReady().then(async () => {
   attachDisplayWatch();
   // The phone server starts on first use; only "start with the app" opens it at launch.
   if (!restricted && readRemoteSettings(remoteSettingsFile()).autoStart) void ensureRemoteServer();
+  if (!restricted) {
+    void mcpService.init();
+    mcpClients.refreshBridge();
+  }
   setPublicTunnelStatusListener((next) => sendToControl('public-tunnel:status', next));
   setClientCountListener((count) => sendToControl('share:client-count', count));
   setScreenShareClientCountListener((count) => sendToControl('screen-share:client-count', count));
@@ -1852,6 +2360,7 @@ app.on('activate', () => {
 });
 
 app.on('will-quit', () => {
+  void mcpService.dispose();
   desktop.dispose();
   driveService.dispose();
   googleSlidesService.dispose();
@@ -1867,9 +2376,16 @@ app.on('will-quit', () => {
   remoteServer?.closeAllConnections(); // bekleyen keep-alive bağlantıları kapanışı geciktirmesin
   remoteServer?.close();
   cleanupStt();
-  // Stop the network sender before its source window goes away.
+  // Stop the network senders before their source windows go away.
+  liveStream.dispose();
   for (const sender of ndiSenders.values()) sender.stop();
   ndiSenders.clear();
+  ndiHub.dispose();
+  phoneHub.dispose();
+  dshowHub.dispose();
+  void atemService.dispose();
+  void panelService.dispose();
+  androidHub.dispose();
   for (const entry of projectorWindows.values()) {
     if (!entry.window.isDestroyed()) entry.window.close();
   }
@@ -2153,7 +2669,7 @@ ipcMain.handle('tour:profile', event => {
 ipcMain.handle('get-displays', () => getDisplayInfos());
 ipcMain.handle('get-projector-outputs', () => getProjectorOutputStatus());
 
-ipcMain.handle('toggle-projector', (_, initialData?: any, requestedDisplayId?: string) => {
+ipcMain.handle('toggle-projector', (_, initialData?: unknown, requestedDisplayId?: string) => {
   const display = getRawDisplay(requestedDisplayId);
   if (!display) return false;
   const displayId = String(display.id);
@@ -2166,7 +2682,7 @@ ipcMain.handle('toggle-projector', (_, initialData?: any, requestedDisplayId?: s
   return opened;
 });
 
-ipcMain.handle('open-projector', (_, displayId: string, initialData?: any) => {
+ipcMain.handle('open-projector', (_, displayId: string, initialData?: unknown) => {
   if (isVirtualOutputId(displayId)) return createVirtualOutputWindow(displayId, initialData);
   const display = getRawDisplay(displayId);
   if (!display) return false;
@@ -2184,9 +2700,9 @@ ipcMain.handle('close-projector', (_, displayId: string) => {
 
 ipcMain.handle('update-projector', (_, data: unknown) => {
   if (!data || typeof data !== 'object') return false;
-  const payload = data as Record<string, any>;
+  const payload = data as ProjectorFrame;
   const outputs =
-    payload.outputs && typeof payload.outputs === 'object' ? (payload.outputs as Record<string, any>) : null;
+    payload.outputs && typeof payload.outputs === 'object' ? (payload.outputs as Record<string, Record<string, unknown> | undefined>) : null;
 
   for (const entry of projectorWindows.values()) {
     if (entry.window.isDestroyed()) continue;
@@ -2251,6 +2767,69 @@ ipcMain.handle('remote:set-auto-start', (event, enabled: unknown) => {
   return { autoStart: writeRemoteSettings(remoteSettingsFile(), { autoStart: enabled }).autoStart };
 });
 
+// IPC: AI connection (MCP)
+
+// Separate from the phone server: this one is only reachable from this computer.
+const mcpService = new McpService({
+  settingsFile: path.join(app.getPath('userData'), 'mcp-settings.json'),
+  port: MCP_PORT,
+  version: app.getVersion(),
+  sendToControl: (request) => {
+    if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return false;
+    sendToControl('mcp:request', request);
+    return true;
+  },
+  isLive: () => projectorWindows.size > 0 || isShareActive() || isScreenShareActive(),
+  onStatus: (status) => sendToControl('mcp:status', status),
+});
+ipcMain.handle('mcp:get-status', (event) => {
+  requireControl(event);
+  return mcpService.status();
+});
+ipcMain.handle('mcp:set-enabled', (event, enabled: unknown) => {
+  requireControl(event);
+  if (typeof enabled !== 'boolean') throw new Error('Invalid setting');
+  return mcpService.setEnabled(enabled);
+});
+ipcMain.handle('mcp:respond', (event, id: unknown, result: unknown) => {
+  requireControl(event);
+  mcpService.respond(id, result);
+});
+const mcpClients = new ClientSetup({
+  platform: process.platform,
+  env: process.env,
+  home: app.getPath('home'),
+  url: mcpService.status().url,
+  version: app.getVersion(),
+  bridgeDir: path.join(app.getPath('userData'), 'mcp-bridge'),
+  scripts: { powershell: mcpBridgePowershell, perl: mcpBridgePerl },
+});
+function requireMcpClient(id: unknown): McpClientId {
+  const known = MCP_CLIENT_IDS.find((value) => value === id);
+  if (!known) throw new Error('Unknown AI app');
+  return known;
+}
+ipcMain.handle('mcp:list-clients', (event) => {
+  requireControl(event);
+  return mcpClients.list();
+});
+ipcMain.handle('mcp:connect-client', async (event, id: unknown): Promise<McpClientResult> => {
+  requireControl(event);
+  const client = requireMcpClient(id);
+  // One click does everything: a connection is no use while the server is off.
+  if (!(await mcpService.setEnabled(true)).running) return { ok: false, error: 'server-off' };
+  return mcpClients.connect(client);
+});
+ipcMain.handle('mcp:disconnect-client', (event, id: unknown) => {
+  requireControl(event);
+  return mcpClients.disconnect(requireMcpClient(id));
+});
+ipcMain.handle('mcp:open-client', (event, id: unknown, what: unknown) => {
+  requireControl(event);
+  if (what !== 'sign-in' && what !== 'start') throw new Error('Unknown action');
+  return mcpClients.open(requireMcpClient(id), what);
+});
+
 ipcMain.handle('public-tunnel:start', async () => {
   const port = await ensureRemoteServer();
   if (!port) return { active: false, url: '', state: 'error', error: 'server-not-ready' };
@@ -2258,7 +2837,7 @@ ipcMain.handle('public-tunnel:start', async () => {
 });
 ipcMain.handle('public-tunnel:stop', () => stopPublicTunnel());
 ipcMain.handle('public-tunnel:status', () => getPublicTunnelStatus());
-ipcMain.handle('get-remote-debug', () => ({ remoteServerUrl: currentRemoteUrl(), debug: remoteDebugInfo }));
+ipcMain.handle('get-remote-debug', (): RemoteDebugResponse => ({ remoteServerUrl: currentRemoteUrl(), debug: remoteDebugInfo }));
 
 // ─── Bağlantı tanılaması ────────────────────────────────────────────────────
 
@@ -2447,6 +3026,11 @@ ipcMain.handle('get-remote-diagnostics', async () => {
     );
   }
 
+  // What the phone itself did: did its request arrive, with a key, and did its page run?
+  for (const finding of diagnosePhoneAccess(remoteAccess.entries())) {
+    add(finding.label, finding.pass, finding.detail, finding.severity, finding.hint);
+  }
+
   // Yerel testler geçse bile telefon bağlanamayabilir: bilgi amaçlı, ok'u etkilemez.
   add(
     'phoneConnections',
@@ -2489,7 +3073,7 @@ ipcMain.handle('get-remote-diagnostics', async () => {
 });
 
 // ─── Phone captions/translation share IPC ──────────────────────────────────
-ipcMain.handle('share:start', async (_, subdomain?: string) => {
+ipcMain.handle('share:start', async (_, _subdomain?: string) => {
   try {
     const port = await ensureRemoteServer();
     if (!port) return { ok: false, error: 'server-not-ready' };
@@ -2630,7 +3214,7 @@ ipcMain.handle('update-slide-previews-delta', (_, updates: { i: number; url: str
  * returns base64 WebP data URI. Offloads CPU-intensive canvas work from
  * the renderer main thread.
  */
-ipcMain.handle('generate-thumbnail', async (_event, slide: any) => {
+ipcMain.handle('generate-thumbnail', async (_event, slide: ThumbSlideData) => {
   try {
     return await heavyClient.generateThumbnail(slide);
   } catch (err) {
@@ -2734,15 +3318,15 @@ ipcMain.handle('send-remote-search-results', (_, payload: { requestId?: unknown;
   if (!requestId) return false;
   const results = (Array.isArray(payload?.results) ? payload.results : [])
     .slice(0, 12)
-    .filter((item: any) => item && typeof item.id === 'string' && REMOTE_SEARCH_KINDS.has(item.kind))
-    .map((item: any) => ({
+    .filter((item: unknown): item is Record<string, unknown> & { id: string } => !!item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string' && REMOTE_SEARCH_KINDS.has(String((item as { kind?: unknown }).kind)))
+    .map((item) => ({
       id: item.id.slice(0, 200),
       kind: item.kind,
       title: clip(item.title, 200) ?? '',
       subtitle: clip(item.subtitle, 240),
       mediaType: item.mediaType === 'video' || item.mediaType === 'image' ? item.mediaType : undefined,
       hasChords: item.hasChords === true || undefined,
-      songCount: Number.isInteger(item.songCount) ? Math.min(item.songCount, 500) : undefined,
+      songCount: Number.isInteger(item.songCount) ? Math.min(item.songCount as number, 500) : undefined,
       error: item.error === 'set-id-only' ? item.error : undefined,
     }));
   broadcast({
@@ -2797,7 +3381,7 @@ ipcMain.handle('save-bible-data', async (_, id: unknown, data: unknown) => {
     await fs.mkdir(dir, { recursive: true });
     const safeName =
       String(id)
-        .replace(/[^a-zA-Z0-9_.\-]/g, '_')
+        .replace(/[^a-zA-Z0-9_.-]/g, '_')
         .replace(/\.\./g, '_') || 'bible';
     const filePath = path.join(dir, `${safeName}.json`);
     await writeFileAtomic(filePath, JSON.stringify(data));
@@ -2895,6 +3479,16 @@ ipcMain.handle('soniox:open-website', async event => {
   if (!isMusicControl(event)) return { ok: false };
   await shell.openExternal('https://soniox.com/');
   return { ok: true };
+});
+ipcMain.handle('app:open-legal', async (event, what: unknown) => {
+  if (!isMusicControl(event)) return { ok: false };
+  if (what === 'ffmpeg-source') { await shell.openExternal('https://ffmpeg.org/download.html'); return { ok: true }; }
+  if (what !== 'notices') return { ok: false };
+  const file = app.isPackaged
+    ? path.join(process.resourcesPath, 'licenses', 'THIRD_PARTY_NOTICES.txt')
+    : path.join(app.getAppPath(), 'build', 'third-party', 'THIRD_PARTY_NOTICES.txt');
+  // openPath resolves to an error message, empty on success (a missing file in a dev checkout before `npm run notices`).
+  return { ok: (await shell.openPath(file)) === '' };
 });
 ipcMain.handle('youtube-music:search', (event, query: unknown, cursor?: unknown) => isMusicControl(event)
   ? serviceRequest('music', async () => (await youtubeMusicService.get()).search(query, cursor)) : { ok: false, error: 'unavailable' });
@@ -3037,9 +3631,9 @@ ipcMain.handle('import-pptx', (event, filePath: string) => {
 
 ipcMain.handle('export-pptx', async (event, content: string) => {
   requireControl(event);
-  let data: any;
+  let data: Presentation;
   try {
-    data = JSON.parse(content);
+    data = JSON.parse(content) as Presentation;
   } catch {
     return { success: false, error: 'Invalid presentation data' };
   }

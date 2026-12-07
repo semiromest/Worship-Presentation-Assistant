@@ -3,6 +3,7 @@ import { withSlideContent } from '../../shared/slideContent';
 import { backgroundPatch } from '../gradientBackground';
 import { DEFAULT_STYLES } from '../defaultSlideStyles';
 import { retainSlideTopology, slideTopology } from './slideTopology';
+import { exhaustive } from '../../shared/exhaustive';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -340,6 +341,7 @@ export function undoReducer(state: UndoState, action: UndoAction): UndoState {
         future: [],
       };
     default:
+      exhaustive(action);
       return state;
   }
 }

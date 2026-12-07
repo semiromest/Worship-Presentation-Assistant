@@ -10,7 +10,7 @@ import {
   parseSongXmlChordPro,
   extractSongAuthor,
   extractSongSource,
-  WorshipSong,
+  type WorshipSong,
 } from '../worshipLeaderApi';
 import ProgressBar from './ProgressBar';
 import { confirmDialog } from '../dialogs';
@@ -136,9 +136,9 @@ export default function OnlineHymnsPanel({ onImport, onClose }: OnlineHymnsPanel
       setSongs(result.songs);
       setTotal(result.total);
       setLoadingProgress(Math.min(result.songs.length, result.total));
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (!abortRef.current) {
-        setError(e.message || 'Failed to load songs');
+        setError((e instanceof Error && e.message) || 'Failed to load songs');
       }
     } finally {
       if (!abortRef.current) {
@@ -164,9 +164,9 @@ export default function OnlineHymnsPanel({ onImport, onClose }: OnlineHymnsPanel
       setSongs(merged);
       setTotal(result.total);
       setLoadingProgress(merged.length);
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (!abortRef.current) {
-        setError(e.message || 'Failed to load more songs');
+        setError((e instanceof Error && e.message) || 'Failed to load more songs');
       }
       console.error('Failed to load more songs', e);
     } finally {
@@ -311,11 +311,11 @@ export default function OnlineHymnsPanel({ onImport, onClose }: OnlineHymnsPanel
         playSfx('error');
         setError(t('common.onlineHymnsImportAllFailed') || `Failed to import songs (${totalFailed} failed)`);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       playSfx('error');
       setLoading(false);
       setImportAllProgress(null);
-      setError(e.message || 'Failed to import songs');
+      setError((e instanceof Error && e.message) || 'Failed to import songs');
     }
   };
 
@@ -381,7 +381,7 @@ export default function OnlineHymnsPanel({ onImport, onClose }: OnlineHymnsPanel
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             aria-label={t('common.onlineHymnsSearch')}
-            className="w-full h-10 bg-black/20 border border-white/10 rounded-xl pl-10 pr-4 text-sm outline-none focus:border-blue-500/50 focus:bg-white/[0.08] transition-[background-color,border-color] placeholder:text-white/20"
+            className="w-full h-10 bg-black/20 border border-white/10 rounded-xl pl-10 pr-4 text-sm outline-none focus:border-blue-500/50 focus:bg-white/[0.08] transition-[background-color,border-color] placeholder:text-white/45"
           />
         </div>
       </div>

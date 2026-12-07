@@ -53,12 +53,15 @@ export function fileUrlToPath(fileUrl: string, mediaDir?: string): string {
  * Recursive walker over a JSON-like tree hitting every string leaf.
  * Replaces three near-identical tree walks; callback may mutate in place.
  */
-export function walkStrings(node: any, onString: (value: string, parent: any, key: string) => void): void {
+export type StringVisitor = (value: string, parent: Record<string, unknown>, key: string) => void;
+
+export function walkStrings(node: unknown, onString: StringVisitor): void {
   if (!node || typeof node !== 'object') return;
-  for (const key of Object.keys(node)) {
-    const val = node[key];
+  const record = node as Record<string, unknown>;
+  for (const key of Object.keys(record)) {
+    const val = record[key];
     if (typeof val === 'string') {
-      onString(val, node, key);
+      onString(val, record, key);
     } else if (Array.isArray(val)) {
       for (const item of val) walkStrings(item, onString);
     } else if (typeof val === 'object') {
@@ -68,17 +71,19 @@ export function walkStrings(node: any, onString: (value: string, parent: any, ke
 }
 
 /** Text, notes and metadata must never become implicit filesystem reads. */
-export function walkMediaStrings(node: any, onString: (value: string, parent: any, key: string) => void): void {
+export function walkMediaStrings(node: unknown, onString: StringVisitor): void {
   const mediaKeys = new Set(['mediaUrl', 'thumbnailUrl', 'backgroundImage', 'backgroundVideo']);
-  const pending = [node];
+  const pending: unknown[] = [node];
   while (pending.length) {
-    const value = pending.pop();
-    if (!value || typeof value !== 'object') continue;
+    const popped = pending.pop();
+    if (!popped || typeof popped !== 'object') continue;
+    const value = popped as Record<string, unknown>;
     for (const key of Object.keys(value)) {
       const child = value[key];
       if (typeof child === 'string' && mediaKeys.has(key)) onString(child, value, key);
       else if (child && typeof child === 'object') {
-        if (key === 'generatedGroupBackground' && typeof child.image === 'string') onString(child.image, child, 'image');
+        const record = child as Record<string, unknown>;
+        if (key === 'generatedGroupBackground' && typeof record.image === 'string') onString(record.image, record, 'image');
         pending.push(child);
       }
     }
@@ -139,7 +144,7 @@ export const isZip = (buf: Buffer) => buf[0] === 0x50 && buf[1] === 0x4b; // "PK
  * Builds a .gpres ZIP in memory: finds embeddable media URLs, embeds files
  * in parallel, then rewrites the tree to the embedded media/* paths.
  */
-export async function buildGpresZip(data: any, opts?: { mediaDir?: string }): Promise<{ zip: AdmZip; embeddedCount: number }> {
+export async function buildGpresZip(data: unknown, opts?: { mediaDir?: string }): Promise<{ zip: AdmZip; embeddedCount: number }> {
   const mediaDir = opts?.mediaDir;
   const urls = new Set<string>();
   walkMediaStrings(data, (val) => { if (isEmbeddableUrl(val)) urls.add(val); });

@@ -196,11 +196,9 @@ export default function HymnsTab({ onAddHymnToPresentation }: HymnsTabProps) {
   // ─── Import ───────────────────────────────────────────────────────────
 
   const handleBulkImport = useCallback(async (initialPath?: string) => {
-    // @ts-ignore
     if (!window.electronAPI?.importHymnArchive) return;
     let result;
     try {
-      // @ts-ignore
       result = await window.electronAPI.importHymnArchive(initialPath);
     } catch {
       if (!initialPath) { setImportError(t('common.hymnsImportPartialError', { count: 1 })); playSfx('error'); }
@@ -242,7 +240,7 @@ export default function HymnsTab({ onAddHymnToPresentation }: HymnsTabProps) {
       }
       return combined;
     });
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (practice) {
@@ -510,7 +508,7 @@ export default function HymnsTab({ onAddHymnToPresentation }: HymnsTabProps) {
             {searchTerm && <button type="button" aria-label={t('hymnLibrary.clearSearch')} onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }}><X size={16} aria-hidden="true" /></button>}
           </div>
           <label className="hymn-lyrics-option"><input type="checkbox" checked={searchInLyrics} onChange={e => setSearchInLyrics(e.target.checked)} />{t('hymnLibrary.searchLyrics')}</label>
-          <label className="hymn-sort"><span className="sr-only">{t('hymnLibrary.sort')}</span><select aria-label={t('hymnLibrary.sort')} value={sortOrder} onChange={e => { const value = hymnSortOrder(e.target.value); setSortOrder(value); try { localStorage.setItem('hymnsSortOrder', value); } catch {} }}>
+          <label className="hymn-sort"><span className="sr-only">{t('hymnLibrary.sort')}</span><select aria-label={t('hymnLibrary.sort')} value={sortOrder} onChange={e => { const value = hymnSortOrder(e.target.value); setSortOrder(value); try { localStorage.setItem('hymnsSortOrder', value); } catch { /* storage may be unavailable */ } }}>
             <option value="original">{t('hymnLibrary.original')}</option><option value="title-asc">{t('hymnLibrary.ascending')}</option><option value="title-desc">{t('hymnLibrary.descending')}</option>
           </select></label>
           <div className="hymn-add-options">
@@ -520,7 +518,7 @@ export default function HymnsTab({ onAddHymnToPresentation }: HymnsTabProps) {
                 playSfx(partsModeEnabled ? 'toggle-off' : 'toggle-on');
                 setPartsModeEnabled(prev => {
                   const next = !prev;
-                  try { localStorage.setItem('hymnsPartsModeEnabled', next ? '1' : '0'); } catch {}
+                  try { localStorage.setItem('hymnsPartsModeEnabled', next ? '1' : '0'); } catch { /* storage may be unavailable */ }
                   return next;
                 });
               }}
@@ -543,7 +541,7 @@ export default function HymnsTab({ onAddHymnToPresentation }: HymnsTabProps) {
                 playSfx(showAuthorOnSlides ? 'toggle-off' : 'toggle-on');
                 setShowAuthorOnSlides(prev => {
                   const next = !prev;
-                  try { localStorage.setItem('hymnsShowAuthorOnSlides', next ? '1' : '0'); } catch {}
+                  try { localStorage.setItem('hymnsShowAuthorOnSlides', next ? '1' : '0'); } catch { /* storage may be unavailable */ }
                   return next;
                 });
               }}

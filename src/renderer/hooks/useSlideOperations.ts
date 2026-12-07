@@ -14,37 +14,18 @@ import { guardEditorReplacement } from '../editor/editorSessionGuard';
 import { confirmDialog, alertDialog } from '../dialogs';
 import { findPresetByRef } from '../presetUtils';
 import { isLiveSavePreset, getLiveSaveRetention } from './useLiveSave';
-import { parseCountdownContent, serializeCountdownContent, CountdownSlideData } from '../countdownUtils';
-import { splitHymnLyrics } from '../hymnSplit';
-import { splitChordProParts } from '../hymnLyrics';
+import { parseCountdownContent, serializeCountdownContent, type CountdownSlideData } from '../countdownUtils';
+import { buildCountdownSlide, buildHymnSlides, buildScriptureSlides, createSlide, type HymnSlideSource } from '../slideBuilders';
 import { findLockedSlideIndex } from '../slideLock';
 import { playSfx } from '../sfx';
 import { isYouTubeMusicResult, type YouTubeMusicResult } from '../../shared/youtubeMusic';
 import { musicGain } from '../musicCustomization';
 import { documentSession, documentSignature, sameDocument } from '../documentSession';
 import { usePractice } from './usePractice';
+import type { LiveSlideSource } from '../../shared/liveSource';
 
-export const createSlide = (type: Slide['type'], overrides: Partial<Slide> = {}): Slide => ({
-  id: makeSlideId(),
-  type,
-  content: '',
-  ...overrides,
-  styles: { ...(overrides.styles ?? DEFAULT_STYLES), backgroundExplicit: overrides.styles?.backgroundExplicit ??
-    !!(overrides.styles?.backgroundColor || overrides.styles?.backgroundImage || overrides.styles?.backgroundVideo || overrides.styles?.backgroundGradient) },
-});
-
-const HYMN_COLORS = [
-  '#e11d48', '#ea580c', '#d97706', '#65a30d', '#16a34a',
-  '#0891b2', '#0284c7', '#6366f1', '#8b5cf6', '#db2777',
-];
-
-function getHymnColor(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = id.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return HYMN_COLORS[Math.abs(hash) % HYMN_COLORS.length];
-}
+/** Longest presentation name taken from the welcome page. */
+const MAX_PRESENTATION_NAME = 120;
 
 export function useSlideOperations() {
   const practice = usePractice();
@@ -375,8 +356,10 @@ export function useSlideOperations() {
     generation = documentSession.current().generation;
 
     const data = JSON.parse(result.content);
-    const slides: Slide[] = Array.isArray(data.slides)
-      ? data.slides.map((s: any, i: number) => ({
+    // Each slide is an untrusted parsed object: every field below is checked before use.
+    const rawSlides: unknown = data.slides;
+    const slides: Slide[] = Array.isArray(rawSlides)
+      ? rawSlides.map((s, i: number) => ({
           ...s,
           id: typeof s.id === 'string' ? s.id : `${i + 1}`,
           type: ['image', 'video', 'text', 'screen', 'countdown', 'loop', 'captions'].includes(s.type) ? s.type : 'text',
@@ -393,7 +376,7 @@ export function useSlideOperations() {
           mediaUrl: typeof s.mediaUrl === 'string' ? s.mediaUrl : undefined,
           thumbnailUrl: typeof s.thumbnailUrl === 'string' ? s.thumbnailUrl : undefined,
           loopItems: Array.isArray(s.loopItems)
-            ? s.loopItems.map((li: any) => ({
+            ? (s.loopItems as Record<string, unknown>[]).map((li) => ({
                 id: typeof li.id === 'string' ? li.id : crypto.randomUUID(),
                 type: li.type === 'video' ? 'video' : 'image',
                 mediaUrl: typeof li.mediaUrl === 'string' ? li.mediaUrl : '',
@@ -557,9 +540,10 @@ export function useSlideOperations() {
     await applyPreset(preset);
   }, [applyPreset, t]);
 
-  const createNewPresentation = useCallback(async () => {
+  const createNewPresentation = useCallback(async (options?: { confirm?: boolean; name?: string }) => {
     const { isProjectorWindowOpen } = useStore.getState();
-    if (!(await confirmDialog(t('warnings.confirmNewPresentation')))) return;
+    // The welcome page asks no question: nothing has been worked on yet in this launch.
+    if (options?.confirm !== false && !(await confirmDialog(t('warnings.confirmNewPresentation')))) return;
     if (!(await guardDocumentReplacement())) return;
 
     if (isProjectorWindowOpen) {
@@ -572,7 +556,8 @@ export function useSlideOperations() {
       type: 'RESET',
       payload: {
         id: crypto.randomUUID(),
-        name: t('common.newPresentation'),
+        // A name typed on the welcome page; blank falls back to the default.
+        name: options?.name?.trim().slice(0, MAX_PRESENTATION_NAME) || t('common.newPresentation'),
         slides: [newSlide],
         transition: { ...DEFAULT__TRANSITION },
       },
@@ -605,40 +590,7 @@ export function useSlideOperations() {
   }, [dispatchUndo, setSelectedSlideId, setLiveSlideId, setActiveTab]);
 
   const handleSendToLive = useCallback((content: string | string[], options?: { groupTitle?: string; goLive?: boolean }) => {
-    if (Array.isArray(content)) {
-      const groupId = makeSlideId();
-      const newSlides: Slide[] = content.map((chunk, idx) =>
-        createSlide('text', {
-          content: chunk,
-          scripture: true,
-          group: {
-            id: groupId,
-            title: options?.groupTitle ?? 'İncil',
-            part: idx + 1,
-            parts: content.length,
-          },
-          styles: {
-            ...DEFAULT_STYLES,
-            fontSize: 70,
-            backgroundColor: '',
-            textColor: '',
-          },
-        })
-      );
-      appendSlides(newSlides, options?.goLive);
-    } else {
-      const newSlide = createSlide('text', {
-        content,
-        scripture: true,
-        styles: {
-          ...DEFAULT_STYLES,
-          fontSize: 70,
-          backgroundColor: '',
-          textColor: '',
-        },
-      });
-      appendSlides([newSlide], options?.goLive);
-    }
+    appendSlides(buildScriptureSlides(content, options?.groupTitle), options?.goLive);
   }, [appendSlides]);
 
   const handleYouTubeMusicAdd = useCallback((track: YouTubeMusicResult) => {
@@ -698,6 +650,22 @@ export function useSlideOperations() {
     appendSlides([newSlide]);
   }, [appendSlides]);
 
+  /** A live camera / capture card / NDI / phone source as a slide (from the Broadcast page). */
+  const handleLiveSourceAdd = useCallback((liveSource: LiveSlideSource, name: string) => {
+    const newSlide = createSlide('screen', {
+      content: name,
+      liveSource,
+      styles: {
+        // Screens and phones keep their whole picture: a portrait phone (camera or shared screen) would lose most of it to 'cover'.
+        objectFit: liveSource.kind === 'window' || liveSource.kind === 'android' || liveSource.kind === 'phone' ? 'contain' : 'cover',
+        fontSize: 0,
+        backgroundColor: '',
+        textColor: '',
+      },
+    });
+    appendSlides([newSlide]);
+  }, [appendSlides]);
+
   // Adds a QR slide so people can scan it from the projected screen. The URL
   // remains encoded in the QR itself and is intentionally not printed.
   const handleQrSlideAdd = useCallback((qrDataUrl: string) => {
@@ -745,89 +713,12 @@ export function useSlideOperations() {
     appendSlides([qrSlide]);
   }, [appendSlides, t]);
 
-  const handleHymnAdd = useCallback((hymn: { title: string; lyrics: string; author?: string; showAuthorOnSlides?: boolean; chordPro?: string; key?: string }, partsMode?: boolean, goLive?: boolean) => {
-    const split = splitHymnLyrics(hymn.lyrics);
-    if (split.parts.length === 0) return;
-    // Chords travel with the slides for the stage display; null when they don't line up.
-    const chordParts = hymn.chordPro ? splitChordProParts(hymn.chordPro, split.parts) : null;
-    const chordsFor = (parts: string[]): Slide['chords'] =>
-      chordParts ? { parts, key: hymn.key || undefined, transpose: 0 } : undefined;
-
-    if (partsMode === false) {
-      const groupId = makeSlideId();
-      const hymnColor = getHymnColor(groupId);
-      const newSlides: Slide[] = split.parts.map((part, idx) =>
-        createSlide('text', {
-          content: part,
-          chords: chordParts ? chordsFor([chordParts[idx]]) : undefined,
-          group: {
-            id: groupId,
-            title: hymn.title,
-            kind: 'hymn',
-            author: hymn.showAuthorOnSlides ? hymn.author : undefined,
-            part: idx + 1,
-            parts: split.parts.length,
-            color: hymnColor,
-          },
-          styles: {
-            ...DEFAULT_STYLES,
-            fontSize: 82,
-            backgroundColor: '',
-            textColor: '',
-          },
-        })
-      );
-      appendSlides(newSlides, goLive);
-    } else {
-      const groupId = makeSlideId();
-      const hymnColor = getHymnColor(groupId);
-      const newSlide = createSlide('text', {
-        content: split.parts[0],
-        partsMode: true,
-        parts: split.parts,
-        activePart: 0,
-        chords: chordParts ? chordsFor(chordParts) : undefined,
-        group: {
-          id: groupId,
-          title: hymn.title,
-          kind: 'hymn',
-          author: hymn.showAuthorOnSlides ? hymn.author : undefined,
-          part: 1,
-          parts: split.parts.length,
-          color: hymnColor,
-        },
-        styles: {
-          ...DEFAULT_STYLES,
-          fontSize: 82,
-          backgroundColor: '',
-          textColor: '',
-        },
-      });
-      appendSlides([newSlide], goLive);
-    }
+  const handleHymnAdd = useCallback((hymn: HymnSlideSource, partsMode?: boolean, goLive?: boolean) => {
+    appendSlides(buildHymnSlides(hymn, partsMode), goLive);
   }, [appendSlides]);
 
   const handleAddCountdownToPresentation = useCallback((minutes: number, seconds: number, styles?: Partial<Slide['styles']>, options?: { paused?: boolean }) => {
-    const totalSeconds = minutes * 60 + seconds;
-    const newSlide = createSlide('countdown', {
-      content: JSON.stringify({
-        minutes,
-        seconds,
-        startTime: Date.now(),
-        totalSeconds,
-        // A paused countdown waits at full length until the operator resumes it.
-        ...(options?.paused ? { paused: true, pausedRemaining: totalSeconds } : {}),
-      }),
-      styles: {
-        ...DEFAULT_STYLES,
-        fontSize: 120,
-        backgroundColor: '#000000',
-        textColor: '#ffffff',
-        ...styles,
-      },
-    });
-
-    appendSlides([newSlide]);
+    appendSlides([buildCountdownSlide(minutes, seconds, styles, options)]);
   }, [appendSlides]);
 
   const handleAddCaptionsSlide = useCallback((goLive?: boolean) => {
@@ -1112,6 +1003,7 @@ export function useSlideOperations() {
     handleYouTubeMusicAdd,
     handleAddAllMedia,
     handleScreenAdd,
+    handleLiveSourceAdd,
     handleQrSlideAdd,
     handleHymnAdd,
     handleAddCountdownToPresentation,

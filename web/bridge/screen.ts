@@ -31,12 +31,14 @@ async function captureStream(): Promise<MediaStream> {
 }
 
 function isDesktopConstraint(constraints?: MediaStreamConstraints): { video: boolean; audio: boolean; id?: string } | null {
-  const video = constraints?.video as any;
-  const audio = constraints?.audio as any;
-  const desktopVideo = video && typeof video === 'object' && video.mandatory?.chromeMediaSource === 'desktop';
-  const desktopAudio = audio && typeof audio === 'object' && audio.mandatory?.chromeMediaSource === 'desktop';
-  if (!desktopVideo && !desktopAudio) return null;
-  return { video: !!desktopVideo, audio: !!desktopAudio, id: desktopVideo ? video.mandatory.chromeMediaSourceId : undefined };
+  // Electron's legacy desktop-capture constraint shape, which the renderer still sends.
+  type Desktop = { mandatory?: { chromeMediaSource?: string; chromeMediaSourceId?: string } };
+  const desktop = (value: unknown): Desktop | null =>
+    value && typeof value === 'object' && (value as Desktop).mandatory?.chromeMediaSource === 'desktop' ? (value as Desktop) : null;
+  const video = desktop(constraints?.video);
+  const audio = desktop(constraints?.audio);
+  if (!video && !audio) return null;
+  return { video: !!video, audio: !!audio, id: video ? video.mandatory?.chromeMediaSourceId : undefined };
 }
 
 export function installScreenCaptureShim(): void {

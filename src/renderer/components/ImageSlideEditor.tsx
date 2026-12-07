@@ -5,7 +5,7 @@ import { Image as ImageIcon, FlipHorizontal, FlipVertical, Layers, ChevronDown }
 import { useStore } from '../state/useStore';
 import { resolveCanvasSource } from '../canvasSource';
 import { cn } from '../utils';
-import type { Slide } from '../types';
+import type { Slide, SlideStyles } from '../types';
 import { usePractice } from '../hooks/usePractice';
 
 interface ImageSlideEditorProps {
@@ -26,7 +26,7 @@ export default function ImageSlideEditor({
   const panels = useStore((s) => s.panels);
   const setPanels = useStore((s) => s.setPanels);
 
-  const styles = (selectedSlide.styles || {}) as Record<string, any>;
+  const styles: Partial<SlideStyles> = selectedSlide.styles || {};
   const imageUrl = selectedSlide.mediaUrl ? resolveCanvasSource(selectedSlide.mediaUrl, false).url : undefined;
 
   const update = (partial: Partial<Slide['styles']>) => updateSlideStyles(partial);

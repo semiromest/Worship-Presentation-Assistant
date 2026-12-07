@@ -122,7 +122,7 @@ export function AlignmentTools({ selectedItems, items, onUpdateItems, onReorder 
           ))}
         </div>
       )}
-      <p className="text-[11px] leading-snug text-white/40">{t('common.editorLayoutActiveOnly')}</p>
+      <p className="text-[11px] leading-snug text-white/55">{t('common.editorLayoutActiveOnly')}</p>
     </Section>
   );
 }

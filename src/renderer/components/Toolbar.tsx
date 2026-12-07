@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import {
   Undo2,
   Redo2,
-  Monitor,
   Play,
   Smartphone,
   Tv,

@@ -260,7 +260,7 @@ export default function CountdownTab({ onAddCountdownToPresentation }: Countdown
                           disabled={isRunning || isStarted}
                           className={timeInput}
                         />
-                        <label htmlFor={`countdown-${key}`} className="-mt-0.5 text-[9px] font-medium uppercase tracking-wider text-white/35">
+                        <label htmlFor={`countdown-${key}`} className="-mt-0.5 text-[9px] font-medium uppercase tracking-wider text-white/55">
                           {t(isMin ? 'common.countdownMinutes' : 'common.countdownSeconds')}
                         </label>
                         </span>
@@ -480,7 +480,7 @@ export default function CountdownTab({ onAddCountdownToPresentation }: Countdown
                   {t('common.countdownReset')}
                 </button>
               </div>
-              <p className="max-w-md text-[11px] leading-snug text-white/40">{t('countdown.previewHint')}</p>
+              <p className="max-w-md text-[11px] leading-snug text-white/55">{t('countdown.previewHint')}</p>
             </div>
           </section>
         </div>

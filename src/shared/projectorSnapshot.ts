@@ -30,12 +30,15 @@ export function applyProjectorPatch(current: Presentation, patch: ProjectorPatch
   };
 }
 
+/** A frame sent to an output window: a full presentation or a patch, plus live state. */
+export type ProjectorFrame = { fullPresentation?: Presentation; patch?: ProjectorPatch; [key: string]: unknown };
+
 /** Main keeps one reconstructable snapshot per output, so reload does not depend on control readiness. */
-export function mergeProjectorSnapshot(previous: Record<string, any> | undefined, update: Record<string, any>): Record<string, any> | undefined {
+export function mergeProjectorSnapshot(previous: ProjectorFrame | undefined, update: ProjectorFrame): ProjectorFrame | undefined {
   const full = update.fullPresentation ?? (previous?.fullPresentation && update.patch
     ? applyProjectorPatch(previous.fullPresentation, update.patch) : previous?.fullPresentation);
   if (!full) return undefined;
-  const frame: Record<string, any> = { ...previous, ...update, fullPresentation: full };
+  const frame: ProjectorFrame = { ...previous, ...update, fullPresentation: full };
   delete frame.patch;
   return frame;
 }

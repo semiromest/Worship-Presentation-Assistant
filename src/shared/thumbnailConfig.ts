@@ -1,3 +1,4 @@
+import type { ImageStyle, SlideStyles, TextStyle } from './presentation';
 /**
  * Shared thumbnail constants used by both the renderer (browser canvas)
  * and the heavy worker (node-canvas via @napi-rs/canvas).
@@ -18,7 +19,7 @@ export interface ThumbSlideData {
   content: string;
   mediaUrl?: string;
   thumbnailUrl?: string;
-  styles?: Record<string, any>;
+  styles?: Partial<SlideStyles>;
   items?: Array<{
     type: string;
     x: number;
@@ -33,8 +34,8 @@ export interface ThumbSlideData {
     content?: string;
     mediaUrl?: string;
     mediaData?: string; // base64 data URI for worker
-    textStyles?: Record<string, any>;
-    imageStyles?: Record<string, any>;
+    textStyles?: Partial<TextStyle>;
+    imageStyles?: Partial<ImageStyle>;
   }>;
   loopItems?: Array<{
     type: string;

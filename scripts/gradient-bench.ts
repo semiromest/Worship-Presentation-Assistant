@@ -59,7 +59,7 @@ async function main() {
         const page = await context.newPage();
         await page.setContent('<html><body style="margin:0"></body></html>');
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
-        const base64 = await page.evaluate((colors) => (window as any).renderPaper(colors), recipe.colors);
+        const base64 = await page.evaluate((colors) => (window as unknown as { renderPaper: (c: string[]) => Promise<string> }).renderPaper(colors), recipe.colors);
         paperResults.push({ scale, rgba: Buffer.from(base64, 'base64') });
         await context.close();
       }

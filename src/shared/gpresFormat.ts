@@ -39,15 +39,21 @@ const HTTP_URL = /^https?:\/\//;
 
 const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
-function isValidManifestFile(f: any, names: ReadonlySet<string>): boolean {
-  if (!f || typeof f.path !== 'string' || names.has(f.path)) return false;
+/** A parsed JSON object, checked field by field below. */
+type Raw = Record<string, unknown>;
+const isObject = (value: unknown): value is Raw => !!value && typeof value === 'object' && !Array.isArray(value);
+
+function isValidManifestFile(value: unknown, names: ReadonlySet<string>): boolean {
+  if (!isObject(value)) return false;
+  const f = value as { path?: unknown; role?: unknown; size?: number; sha256?: string; mime?: unknown };
+  if (typeof f.path !== 'string' || names.has(f.path)) return false;
   const document = f.path === 'presentation.json' && f.role === 'document';
   if (!document && !(f.role === 'media' && MEDIA_PATH.test(f.path))) return false;
   return (
     Number.isSafeInteger(f.size) &&
-    f.size >= 0 &&
-    f.size <= (document ? GPRES_LIMITS.json : GPRES_LIMITS.entry) &&
-    SHA256_HEX.test(f.sha256) &&
+    f.size! >= 0 &&
+    f.size! <= (document ? GPRES_LIMITS.json : GPRES_LIMITS.entry) &&
+    SHA256_HEX.test(String(f.sha256)) &&
     typeof f.mime === 'string'
   );
 }
@@ -122,9 +128,8 @@ const SLIDE_TYPES: ReadonlySet<string> = new Set(['text', 'image', 'video', 'cou
 const ITEM_TYPES: ReadonlySet<string> = new Set(['text', 'image', 'shape', 'group']);
 const LOOP_TYPES: ReadonlySet<string> = new Set(['image', 'video']);
 
-const isObject = (value: any): boolean => !!value && typeof value === 'object' && !Array.isArray(value);
 
-function fields(value: any, strings: readonly string[], numbers: readonly string[] = NONE, booleans: readonly string[] = NONE): void {
+function fields(value: unknown, strings: readonly string[], numbers: readonly string[] = NONE, booleans: readonly string[] = NONE): asserts value is Raw {
   if (!isObject(value)) throw new Error('Invalid project object');
   for (const key of strings)
     if (value[key] !== undefined && typeof value[key] !== 'string') throw new Error(`Invalid project string: ${key}`);
@@ -135,7 +140,7 @@ function fields(value: any, strings: readonly string[], numbers: readonly string
     if (value[key] !== undefined && typeof value[key] !== 'boolean') throw new Error(`Invalid project boolean: ${key}`);
 }
 
-function style(value: any): void {
+function style(value: unknown): void {
   if (value === undefined) return;
   fields(value, STYLE_STRINGS, STYLE_NUMBERS, STYLE_BOOLEANS);
   for (const key of EFFECT_KEYS)
@@ -144,10 +149,10 @@ function style(value: any): void {
   if (gradient !== undefined) {
     fields(gradient, ['type'], ['angle']);
     if (
-      !GRADIENT_TYPES.has(gradient.type) ||
+      !GRADIENT_TYPES.has(gradient.type as string) ||
       (gradient.stops !== undefined &&
         (!Array.isArray(gradient.stops) ||
-          gradient.stops.some((stop: any) => !isObject(stop) || typeof stop.color !== 'string' || !Number.isFinite(stop.position))))
+          gradient.stops.some((stop: unknown) => !isObject(stop) || typeof stop.color !== 'string' || !Number.isFinite(stop.position))))
     )
       throw new Error('Invalid gradient stops');
   }
@@ -159,15 +164,15 @@ function style(value: any): void {
   }
 }
 
-function checkIds(items: any[], types: ReadonlySet<string>, ids: Set<string>): void {
+function checkIds(items: unknown[], types: ReadonlySet<string>, ids: Set<string>): void {
   for (const item of items) {
-    if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id) || !types.has(item.type))
+    if (!isObject(item) || typeof item.id !== 'string' || !item.id || ids.has(item.id) || !types.has(item.type as string))
       throw new Error('Invalid project item identity');
     ids.add(item.id);
   }
 }
 
-function validateSlideItems(slide: any): void {
+function validateSlideItems(slide: Raw): void {
   const ids = new Set<string>();
   const pending = [
     { items: slide.items, depth: 0 },
@@ -185,22 +190,22 @@ function validateSlideItems(slide: any): void {
       style(item.styles);
       for (const key of GEOMETRY_KEYS)
         if (typeof item[key] !== 'number' || !Number.isFinite(item[key])) throw new Error('Invalid item geometry');
-      if (item.width < 0 || item.height < 0) throw new Error('Invalid item dimensions');
+      if ((item.width as number) < 0 || (item.height as number) < 0) throw new Error('Invalid item dimensions');
       pending.push({ items: item.groupItems, depth: depth + 1 });
     }
   }
 }
 
-function validateSlide(slide: any): void {
+function validateSlide(slide: Raw): void {
   if (typeof slide.content !== 'string') throw new Error('Invalid slide content');
   fields(slide, SLIDE_STRINGS, SLIDE_NUMBERS, SLIDE_BOOLEANS);
   style(slide.styles);
-  if (slide.parts !== undefined && (!Array.isArray(slide.parts) || slide.parts.some((part: any) => typeof part !== 'string')))
+  if (slide.parts !== undefined && (!Array.isArray(slide.parts) || slide.parts.some((part: unknown) => typeof part !== 'string')))
     throw new Error('Invalid text parts');
   if (slide.videoPlayback !== undefined) fields(slide.videoPlayback, NONE, PLAYBACK_NUMBERS, PLAYBACK_BOOLEANS);
   if (slide.chords !== undefined) {
     fields(slide.chords, ['key'], ['transpose']);
-    if (!Array.isArray(slide.chords.parts) || slide.chords.parts.some((part: any) => typeof part !== 'string'))
+    if (!Array.isArray(slide.chords.parts) || slide.chords.parts.some((part: unknown) => typeof part !== 'string'))
       throw new Error('Invalid slide chords');
   }
   if (slide.items !== undefined || slide.videoOverlays !== undefined) validateSlideItems(slide);
@@ -215,8 +220,8 @@ function validateSlide(slide: any): void {
 
 /** Strict checks for new packages only; legacy import retains its tolerant parser.
  * Unknown optional properties survive round trips. */
-export function validateProject(data: any): void {
-  if (!data || typeof data.name !== 'string' || !Array.isArray(data.slides) || data.slides.length > MAX_SLIDES)
+export function validateProject(data: unknown): void {
+  if (!isObject(data) || typeof data.name !== 'string' || !Array.isArray(data.slides) || data.slides.length > MAX_SLIDES)
     throw new Error('Invalid project document');
   fields(data, ROOT_STRINGS, ROOT_NUMBERS);
   if (data.sections !== undefined) {
@@ -224,8 +229,8 @@ export function validateProject(data: any): void {
     const ids = new Set<string>();
     for (const section of data.sections) {
       fields(section, SECTION_STRINGS, NONE, SECTION_BOOLEANS);
-      if (!section.id || ids.has(section.id) || typeof section.title !== 'string') throw new Error('Invalid section');
-      ids.add(section.id);
+      if (!section.id || ids.has(section.id as string) || typeof section.title !== 'string') throw new Error('Invalid section');
+      ids.add(section.id as string);
     }
   }
   checkIds(data.slides, SLIDE_TYPES, new Set());

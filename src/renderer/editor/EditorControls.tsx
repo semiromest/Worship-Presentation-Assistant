@@ -189,7 +189,7 @@ export function NumberField({
         className="h-full w-full min-w-0 bg-transparent px-1.5 text-xs tabular-nums text-white/90 outline-none disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       {suffix && (
-        <span aria-hidden="true" className="pointer-events-none pr-2 text-[11px] text-white/40">
+        <span aria-hidden="true" className="pointer-events-none pr-2 text-[11px] text-white/55">
           {suffix}
         </span>
       )}
@@ -283,7 +283,7 @@ export function ColorField({
             value={value ?? ''}
             placeholder={fallback}
             onChange={(event) => onChange(event.target.value)}
-            className="h-full min-w-0 flex-1 bg-transparent text-xs text-white/85 outline-none placeholder:text-white/35"
+            className="h-full min-w-0 flex-1 bg-transparent text-xs text-white/85 outline-none placeholder:text-white/45"
           />
         ) : (
           <span className="flex-1" />

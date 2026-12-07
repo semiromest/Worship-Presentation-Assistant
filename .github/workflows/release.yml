@@ -65,6 +65,18 @@ jobs:
           WPA_CANVA_CLIENT_ID: ${{ vars.CANVA_CLIENT_ID }}
           WPA_CANVA_BROKER_URL: ${{ vars.CANVA_BROKER_URL }}
 
+      # Bundled binaries that are fetched, not committed (see their scripts), and the notices file
+      # the app opens from Settings → Open-source licenses. `npm run build` does the same locally.
+      - name: Fetch scrcpy-server
+        run: node scripts/fetch-scrcpy-server.cjs
+
+      - name: Fetch LGPL FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/fetch-ffmpeg.cjs
+
+      - name: Generate third-party notices
+        run: node scripts/generate-third-party-notices.cjs
+
       - name: Package Electron artifacts
         run: npx electron-builder --publish never
         env:

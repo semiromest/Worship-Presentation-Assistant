@@ -615,7 +615,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
               <Globe2 className="h-5 w-5 text-blue-400" />
               {t('common.scriptureOnlineBibles')}
             </h2>
-            <p className="mt-1 text-sm text-zinc-500">{t('common.scriptureOnlineBiblesDesc')}</p>
+            <p className="mt-1 text-sm text-zinc-400">{t('common.scriptureOnlineBiblesDesc')}</p>
           </div>
           <button
             type="button"
@@ -647,7 +647,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
                 'rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors',
                 providerFilter === provider
                   ? 'border-blue-500/40 bg-blue-500/15 text-blue-200'
-                  : 'border-zinc-800 bg-zinc-950/50 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
+                  : 'border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
               )}
             >
               {provider === 'all' ? t('common.all') : PROVIDER_LABELS[provider]}
@@ -675,7 +675,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
         )}
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto custom-scrollbar">
           {directoryLoading ? (
-            <div className="grid min-h-48 place-items-center text-sm text-zinc-500">
+            <div className="grid min-h-48 place-items-center text-sm text-zinc-400">
               <LoaderCircle className="h-5 w-5 animate-spin" />
             </div>
           ) : directory.length ? (
@@ -704,12 +704,12 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{item.name}</span>
-                      <span className="block truncate text-xs text-zinc-500">
+                      <span className="block truncate text-xs text-zinc-400">
                         {item.language}
                         {item.detail ? ` · ${item.detail}` : ''}
                       </span>
                       {(item.versionDate || item.license) && (
-                        <span className="mt-0.5 block truncate text-[11px] text-zinc-600">
+                        <span className="mt-0.5 block truncate text-[11px] text-zinc-400">
                           {[item.versionDate, item.license].filter(Boolean).join(' · ')}
                         </span>
                       )}
@@ -722,13 +722,13 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
                         </span>
                       )}
                     </span>
-                    <span className="text-[10px] font-bold uppercase text-zinc-600">{PROVIDER_LABELS[item.source]}</span>
+                    <span className="text-[10px] font-bold uppercase text-zinc-400">{PROVIDER_LABELS[item.source]}</span>
                   </button>
                 );
               })}
             </>
           ) : (
-            <div className="grid min-h-48 place-items-center text-sm text-zinc-500">
+            <div className="grid min-h-48 place-items-center text-sm text-zinc-400">
               {t('common.scriptureNoBibleMatch')}
             </div>
           )}
@@ -739,7 +739,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
 
   if (restoring)
     return (
-      <div className="grid h-full place-items-center bg-[#09090b] text-sm text-zinc-500" role="status">
+      <div className="grid h-full place-items-center bg-[#09090b] text-sm text-zinc-400" role="status">
         <span className="flex items-center gap-2">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           {t('common.scriptureRestoring')}
@@ -808,7 +808,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{bible.name}</p>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-600">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                 {t('common.scriptureTitle')}
               </p>
             </div>
@@ -894,7 +894,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
               aria-pressed={mode === 'reference'}
               className={cn(
                 'rounded-lg px-2 py-1.5 text-xs font-semibold',
-                mode === 'reference' ? 'bg-zinc-700 text-white' : 'text-zinc-500'
+                mode === 'reference' ? 'bg-zinc-700 text-white' : 'text-zinc-400'
               )}
             >
               {t('common.scriptureReferenceSearch')}
@@ -908,7 +908,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
               aria-pressed={mode === 'content'}
               className={cn(
                 'rounded-lg px-2 py-1.5 text-xs font-semibold',
-                mode === 'content' ? 'bg-zinc-700 text-white' : 'text-zinc-500'
+                mode === 'content' ? 'bg-zinc-700 text-white' : 'text-zinc-400'
               )}
             >
               {t('common.scriptureContentSearch')}
@@ -973,7 +973,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-3 custom-scrollbar">
           {mode === 'reference' && query.trim() && visibleBooks.length === 0 && (
-            <p className="px-3 py-6 text-center text-xs text-zinc-600">{t('common.scriptureNoBookMatch')}</p>
+            <p className="px-3 py-6 text-center text-xs text-zinc-400">{t('common.scriptureNoBookMatch')}</p>
           )}
           {testaments.oldTestament.length > 0 && (
             <div className="mb-5">
@@ -1007,7 +1007,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
         <aside className="flex w-[112px] lg:w-[176px] shrink-0 flex-col border-r border-white/10 bg-[#0a0a0d]">
           <div className="border-b border-white/10 px-4 py-4">
             <p className="truncate text-sm font-semibold text-zinc-200">{book.name}</p>
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-zinc-600">
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
               {t('common.scriptureChapters', { count: book.chapters.length })}
             </p>
           </div>
@@ -1041,7 +1041,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
             <header className="section-header">
               <div>
                 <h2 className="font-semibold">{t('common.scriptureSearchResults')}</h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {t('common.scriptureSearchResultsCount', { count: results.length })}
                 </p>
               </div>
@@ -1049,7 +1049,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto p-5 custom-scrollbar">
               {indexing ? (
-                <div className="grid h-full place-items-center text-sm text-zinc-500">
+                <div className="grid h-full place-items-center text-sm text-zinc-400">
                   {t('common.scripturePreparingSearch')}
                 </div>
               ) : results.length ? (
@@ -1069,7 +1069,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
                   ))}
                 </div>
               ) : (
-                <div className="grid h-full place-items-center text-sm text-zinc-500">
+                <div className="grid h-full place-items-center text-sm text-zinc-400">
                   {t('common.scriptureNoVerseMatch')}
                 </div>
               )}
@@ -1080,9 +1080,9 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
             <header className="section-header gap-3">
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-lg font-semibold">
-                  {book.name} <span className="text-zinc-500">{chapter.number}</span>
+                  {book.name} <span className="text-zinc-400">{chapter.number}</span>
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {t('common.scriptureVerses', {
                     count: reading ? new Set(reading.available.flatMap((entry) => entry.numbers)).size : 0,
                   })}
@@ -1184,7 +1184,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
               <div className="mx-auto flex flex-wrap max-w-4xl items-center gap-3">
                 <div className="min-w-[160px] flex-1">
                   <p className="truncate text-sm font-semibold">{reference}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {t('common.scriptureReadingSummary', {
                       verses: selectedNumbers.length,
                       units: verses.size,
@@ -1216,11 +1216,11 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-900 text-zinc-600">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-900 text-zinc-500">
               <BookMarked className="h-7 w-7" />
             </div>
             <h2 className="mt-5 text-lg font-semibold text-zinc-200">{t('common.scriptureSelectBook')}</h2>
-            <p className="mt-2 text-sm text-zinc-500">{t('common.scriptureBrowseHint')}</p>
+            <p className="mt-2 text-sm text-zinc-400">{t('common.scriptureBrowseHint')}</p>
             {recents.length > 0 && (
               <div className="mt-8 w-full max-w-xl text-left">
                 <p className="book-heading">{t('common.scriptureRecent')}</p>
@@ -1232,7 +1232,7 @@ export default function ScriptureBrowser({ onSendToLive, active = true }: Script
                       onClick={() => chooseSuggestion(item)}
                       className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 px-3 py-3 hover:bg-zinc-800"
                     >
-                      <Clock3 className="h-4 w-4 text-zinc-600" />
+                      <Clock3 className="h-4 w-4 text-zinc-500" />
                       <span className="truncate text-sm">{item.label}</span>
                     </button>
                   ))}

@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import { renameWithRetry } from './atomicFile';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { DEFAULT_DESKTOP, GLOBAL_SHORTCUTS, normalizeDesktopPreferences, safePathLabel, type DesktopPreferences, type DesktopStatus, type DesktopCommand } from '../shared/desktop';
+import { DEFAULT_DESKTOP, normalizeDesktopPreferences, safePathLabel, type DesktopPreferences, type DesktopStatus, type DesktopCommand } from '../shared/desktop';
 import { nativeDialogBusy } from './nativeDialogGate';
 import { replacementDialogCopy, systemMessageCopy } from './desktopDialogCopy';
 

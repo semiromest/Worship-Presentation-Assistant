@@ -3,7 +3,7 @@
     // --- Dil & Hedef ---
     "target": "ESNext",
     "module": "ESNext",
-    "lib": ["DOM", "DOM.Iterable", "ESNext","ES2020"],
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "jsx": "react-jsx",
     "types": ["node", "react", "react-dom"],
 
@@ -17,6 +17,7 @@
     // --- Emit ---
     "noEmit": true,                  // ✅ Vite transpile eder, tsc sadece tip kontrol yapar
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,   // type-only imports are explicit, so the bundler never keeps a runtime import by mistake
     "incremental": true,
 
     // --- Interop ---
@@ -24,6 +25,11 @@
 
     // --- Tip Güvenliği ---
     "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,  // ✅ Dosya adı büyük/küçük harf tutarsızlıklarını yakalar
     "useDefineForClassFields": true            // ✅ ESNext target ile class field davranışını standartlaştırır

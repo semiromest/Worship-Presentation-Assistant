@@ -20,8 +20,13 @@ function fromFile(file: string): string | undefined {
 const summary = (item: RecordInfo): Preset => ({ name: item.name, createdAt: item.createdAt,
   presentation: { id: item.presentationId, name: item.presentationName, slides: [] },
   summary: { version: item.version, slideCount: item.slideCount } });
+/** Presets keep presentations as opaque JSON; only the cover slide is read here. */
+const firstSlide = (presentation: unknown): Slide | null => {
+  const slides = (presentation as { slides?: unknown } | null)?.slides;
+  return Array.isArray(slides) ? ((slides[0] as Slide | undefined) ?? null) : null;
+};
 const info = (item: PresetItem, stat: { size: number; mtimeMs: number }): RecordInfo => {
-  const deck = item.presentation as Record<string, any>;
+  const deck = item.presentation as { id?: unknown; name?: unknown; slides?: unknown } | null;
   return { name: item.name, createdAt: item.createdAt, presentationId: String(deck?.id ?? ''),
     presentationName: String(deck?.name ?? item.name), slideCount: Array.isArray(deck?.slides) ? deck.slides.length : 0,
     size: stat.size, mtime: stat.mtimeMs, version: randomUUID() };
@@ -62,7 +67,7 @@ export function createPresetCatalog(root: string, migrate: (retention: number) =
     return { name, presentation: item.presentation, createdAt: Number.isFinite(item.createdAt) ? item.createdAt : 0 };
   }
   async function writePreview(record: RecordInfo, item: PresetItem) {
-    const slide = (item.presentation as any)?.slides?.[0] ?? null;
+    const slide = firstSlide(item.presentation);
     await atomic(path.join(previews, fileName(record.name)), { version: record.version, slide }).catch(() => {});
   }
   async function refresh(retention = DEFAULT_LIVE_SAVE_RETENTION_MS): Promise<string[]> {
@@ -138,7 +143,7 @@ export function createPresetCatalog(root: string, migrate: (retention: number) =
       } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
       if (!record || record.version !== version) return null;
       try { const cached = JSON.parse(await fs.readFile(path.join(previews, fileName(name)), 'utf8')); if (cached.version === version) return cached.slide ?? null; } catch { /* Rebuild only the requested cover. */ }
-      const item = await readPayload(name); await writePreview(record, item); return (item.presentation as any).slides?.[0] ?? null;
+      const item = await readPayload(name); await writePreview(record, item); return firstSlide(item.presentation);
     }),
     save: (preset: { name: string; presentation: unknown; retentionMs?: number }) => exclusive(async (): Promise<PresetChange> => {
       const removed = await refresh(preset.retentionMs), base = getLiveSaveBaseKey(preset.name);

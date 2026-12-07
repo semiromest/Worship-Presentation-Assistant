@@ -12,10 +12,10 @@ import { usePractice } from '../../hooks/usePractice';
 
 const Motor = lazy(() => import('./JoyrideAdapter'));
 class MotorErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { finishTour('failed'); }
-  render() { return this.state.failed ? null : this.props.children; }
+  override componentDidCatch() { finishTour('failed'); }
+  override render() { return this.state.failed ? null : this.props.children; }
 }
 function Loading() {
   const { t } = useTranslation();

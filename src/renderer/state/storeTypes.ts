@@ -1,3 +1,4 @@
+import type { RemoteDebugResponse } from '../../shared/electronApi';
 import type { DriveFile, LoopItem, MediaItem, Presentation, Preset } from '../types';
 import type { ProjectorPatch, UndoAction, UndoState } from './undoReducer';
 // UndoAction is used in setPresentationName to keep rename in undo history
@@ -113,6 +114,7 @@ export interface AppState {
     | 'hymns'
     | 'countdown'
     | 'screen'
+    | 'ndi'
     | 'loop'
     | 'calendar'
     | 'autosaves'
@@ -127,6 +129,7 @@ export interface AppState {
       | 'hymns'
       | 'countdown'
       | 'screen'
+    | 'ndi'
       | 'loop'
       | 'calendar'
       | 'autosaves'
@@ -154,8 +157,8 @@ export interface AppState {
   setRemoteUrl: (url: string) => void;
   remoteQr: string | null;
   setRemoteQr: (qr: string | null) => void;
-  remoteDebug: any;
-  setRemoteDebug: (debug: any) => void;
+  remoteDebug: RemoteDebugResponse | null;
+  setRemoteDebug: (debug: RemoteDebugResponse | null) => void;
 
   // Live-screen phone viewers modal
   isLiveShareOpen: boolean;

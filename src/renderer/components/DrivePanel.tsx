@@ -328,7 +328,7 @@ const [loading, setLoading] = useState(false);
                   placeholder="Sunum ismi"
                   maxLength={120}
                   disabled={uploading}
-                  className="w-full h-10 pl-3.5 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white/90 placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400/40 transition-[border-color,box-shadow] disabled:opacity-40"
+                  className="w-full h-10 pl-3.5 pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white/90 placeholder:text-white/45 focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400/40 transition-[border-color,box-shadow] disabled:opacity-40"
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-white/50 pointer-events-none select-none">.gpres</span>
               </div>
@@ -453,7 +453,7 @@ const [loading, setLoading] = useState(false);
                     <p className="text-sm font-medium text-white/55 mb-1">
                       {searchQuery ? 'Sonuç bulunamadı' : t('drive.noFiles')}
                     </p>
-                    <p className="text-xs text-white/25 max-w-[200px]">
+                    <p className="text-xs text-white/55 max-w-[200px]">
                       {searchQuery ? 'Farklı bir arama deneyin' : 'Sunumunuzu yükleyin, burada görünecek'}
                     </p>
                   </div>

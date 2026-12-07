@@ -6,25 +6,15 @@
 import { autoUpdater } from 'electron-updater';
 import { app, BrowserWindow, ipcMain } from 'electron';
 
-export type UpdaterEventType =
-  | 'checking-for-update'
-  | 'update-available'
-  | 'update-not-available'
-  | 'download-progress'
-  | 'update-downloaded'
-  | 'update-cancelled'
-  | 'error';
+import type { UpdaterEvent } from '../shared/updaterEvents';
 
-export interface UpdaterEvent {
-  type: UpdaterEventType;
-  payload?: any;
-}
+export type { UpdaterEvent, UpdaterEventType } from '../shared/updaterEvents';
 
 let mainWindow: BrowserWindow | null = null;
 
-function sendEvent(type: UpdaterEventType, payload?: any): void {
+function sendEvent(event: UpdaterEvent): void {
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('updater-event', { type, payload } satisfies UpdaterEvent);
+    mainWindow.webContents.send('updater-event', event);
   }
 }
 
@@ -39,20 +29,20 @@ export function initUpdater(win: BrowserWindow, progress: (fraction: number | nu
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.disableWebInstaller = true;
 
-  autoUpdater.on('checking-for-update', () => sendEvent('checking-for-update'));
-  autoUpdater.on('update-available', (info) => sendEvent('update-available', { version: info.version }));
-  autoUpdater.on('update-not-available', () => sendEvent('update-not-available'));
+  autoUpdater.on('checking-for-update', () => sendEvent({ type: 'checking-for-update' }));
+  autoUpdater.on('update-available', (info) => sendEvent({ type: 'update-available', payload: { version: info.version } }));
+  autoUpdater.on('update-not-available', () => sendEvent({ type: 'update-not-available' }));
   autoUpdater.on('download-progress', (p) => {
     progress(p.percent / 100);
-    sendEvent('download-progress', {
+    sendEvent({ type: 'download-progress', payload: {
       percent: Math.round(p.percent * 10) / 10,
       transferred: p.transferred,
       total: p.total,
       bytesPerSecond: p.bytesPerSecond,
-    }); });
-  autoUpdater.on('update-downloaded', (info) => { progress(null, true); sendEvent('update-downloaded', { version: info.version }); });
-  autoUpdater.on('update-cancelled', () => { progress(null); sendEvent('update-cancelled'); });
-  autoUpdater.on('error', (err) => { progress(null); sendEvent('error', { message: err?.message ?? String(err) }); });
+    } }); });
+  autoUpdater.on('update-downloaded', (info) => { progress(null, true); sendEvent({ type: 'update-downloaded', payload: { version: info.version } }); });
+  autoUpdater.on('update-cancelled', () => { progress(null); sendEvent({ type: 'update-cancelled' }); });
+  autoUpdater.on('error', (err) => { progress(null); sendEvent({ type: 'error', payload: { message: err?.message ?? String(err) } }); });
 
   ipcMain.handle('updater:get-info', () => ({
     version: app.getVersion(),

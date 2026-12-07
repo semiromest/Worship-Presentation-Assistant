@@ -26,7 +26,7 @@ import CountdownSlideEditor from '../CountdownSlideEditor';
 import SlideStyleEditor from './SlideStyleEditor';
 import ImageSlideEditor from './ImageSlideEditor';
 import { DEFAULT__TRANSITION, TRANSITION_OPTIONS, DURATION_OPTIONS } from '../constants';
-import type { Slide, TransitionType, LoopItem } from '../types';
+import type { Slide, SlideStyles, TransitionType, LoopItem } from '../types';
 import type { CountdownSlideData } from '../countdownUtils';
 import { playSfx } from '../sfx';
 
@@ -302,6 +302,19 @@ export default function RightPanel({
                   <div className="text-xs text-white/80 font-mono bg-black/20 p-2 rounded-lg border border-white/5 truncate">
                     {selectedSlide.content}
                   </div>
+                  {selectedSlide.liveSource && (
+                    <div className="flex gap-1.5 pt-1" role="group" aria-label={t('ndiStudio.inspector.fit')}>
+                      {(['contain', 'cover', 'fill'] as const).map((fit) => {
+                        const active = (selectedSlide.styles?.objectFit ?? 'contain') === fit;
+                        return (
+                          <button key={fit} type="button" aria-pressed={active} onClick={() => updateSlideStyles({ objectFit: fit })}
+                            className={`flex-1 rounded-md border px-2 py-1 text-[11px] ${active ? 'border-blue-500/60 bg-blue-500/15 text-blue-100' : 'border-white/10 text-white/60 hover:bg-white/5'}`}>
+                            {t(`ndiStudio.fit.${fit === 'fill' ? 'stretch' : fit}`)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             ) : selectedSlide?.type === 'loop' ? (
@@ -383,7 +396,7 @@ function CaptionsSlideEditor({
   t: (key: string) => string;
 }) {
   const cfg = slide.captions ?? { showOriginal: true, showTranslation: true };
-  const styles = (slide.styles ?? {}) as Record<string, any>;
+  const styles: Partial<SlideStyles> = slide.styles ?? {};
 
   const toggle = (key: 'showOriginal' | 'showTranslation') => {
     updateSlideProperty(slide.id, {
@@ -564,7 +577,7 @@ function LoopEditor({
   };
 
   const addMedia = async () => {
-    const api = (window as any).electronAPI;
+    const api = window.electronAPI;
     if (!api?.selectMediaFilesAll) return;
     const paths = await api.selectMediaFilesAll();
     if (!paths || paths.length === 0) return;

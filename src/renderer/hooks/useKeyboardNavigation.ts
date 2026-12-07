@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useStore } from '../state/useStore';
 import { playSfx, withSfxOutputTransition } from '../sfx';
 import { resolveKeyboardCommand } from '../keyboardCommands';
+import { exhaustive } from '../../shared/exhaustive';
 import { getNextPartIndex, getPreviousPartIndex, getSlideDisplayContent } from '../../shared/slideContent';
 
 interface KeyboardNavigationOptions {
@@ -106,6 +107,7 @@ export function useKeyboardNavigation(options?: KeyboardNavigationOptions) {
           void withSfxOutputTransition(async () => { await window.electronAPI?.toggleProjector?.(); playSfx('stop'); }); break;
         case 'blackout': { const blackout = !state.isBlackout; playSfx(blackout ? 'lock' : 'unlock'); setIsBlackout(blackout); break; }
         case 'clear': state.selectSlides({ ids: new Set(), anchorIndex: null }); break;
+        default: exhaustive(command);
       }
     };
 

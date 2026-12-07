@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { SLIDE_REFERENCE_WIDTH } from './constants';
 
 export interface ScaleState {
@@ -38,7 +38,7 @@ export function useSlideScale(containerRef: React.RefObject<HTMLElement | null>)
   return state;
 }
 
-export function createScaleStyle<T>(
+export function createScaleStyle(
   baseValue: number | undefined,
   scale: number,
   defaultVal: number = 0

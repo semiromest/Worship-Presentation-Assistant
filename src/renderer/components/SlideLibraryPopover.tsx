@@ -233,7 +233,7 @@ export default function SlideLibraryPopover({ kind }: { kind: LibraryKind }) {
         </div>
         <form className="flex gap-2 border-t border-white/10 pt-3" onSubmit={event => { event.preventDefault(); void save(); }}>
           <input aria-label={t('slideLibrary.name')} placeholder={t('slideLibrary.name')} maxLength={80} value={name} onChange={event => { setName(event.target.value); setSaved(false); }}
-            disabled={!snapshots.length || busy} className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/20 px-2 py-1.5 text-xs text-white outline-none placeholder:text-white/30 focus-visible:ring-1 focus-visible:ring-blue-400 disabled:opacity-30" />
+            disabled={!snapshots.length || busy} className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/20 px-2 py-1.5 text-xs text-white outline-none placeholder:text-white/45 focus-visible:ring-1 focus-visible:ring-blue-400 disabled:opacity-30" />
           <ControlTooltip descriptionKey={kind === 'gallery' ? 'slideLibrary.saveGallery' : 'slideLibrary.saveTemplate'}><button type="submit" disabled={!snapshots.length || busy || saved} title={t(kind === 'gallery' ? 'slideLibrary.saveGallery' : 'slideLibrary.saveTemplate')}
             className="flex items-center gap-1.5 rounded-md border border-white/10 px-2 py-1.5 text-xs text-white/70 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-30">
             {saved ? <Check size={14} aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}{t('slideLibrary.saveSelected')}

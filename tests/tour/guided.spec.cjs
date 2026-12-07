@@ -314,7 +314,7 @@ test('guided presentation overview and final save follow the reorganized header'
   await step('save');
   const save = page.locator('.presentation-current [data-guide-anchor="save"]');
   await expect(save).toHaveAttribute('data-practice-highlight', /./);
-  await expect(page.locator('[data-guide-card]')).toContainText('Save to File is a separate action');
+  await expect(page.locator('[data-guide-card]')).toContainText('The Export menu saves a copy as a file');
   await save.click();
   await seeResult(page, 'save-result');
   await step('done');

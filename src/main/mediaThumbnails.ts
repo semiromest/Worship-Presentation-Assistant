@@ -50,14 +50,14 @@ const VIDEO_CACHE_EXTS = ['.jpg'] as const;
 const THUMB_NAME_RE = /^[a-f0-9]{20}\.(?:webp|png|jpg)$/;
 
 // ─── sharp (optional) ───────────────────────────────────────
-// `any` on purpose: sharp may not be installed, and a missing @types/sharp must not break the build.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let sharpModule: any | null | undefined; // undefined = not attempted yet
-function loadSharp(): any | null {
+// sharp ships its own types (the default export is the CJS function); the native binary may still fail to load at runtime (null = unavailable).
+type Sharp = typeof import('sharp').default;
+let sharpModule: Sharp | null | undefined; // undefined = not attempted yet
+function loadSharp(): Sharp | null {
   if (sharpModule !== undefined) return sharpModule;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const sharp = require('sharp');
+    const sharp: Sharp = require('sharp');
     // Binlerce farklı dosya işlenirken sharp'ın dosya önbelleği boşuna tutamaç ve bellek tutar;
     // Windows'ta açık tutamaçlar kullanıcının dosyayı taşımasını/silmesini engelleyebilir.
     sharp.cache(false);

@@ -9,7 +9,7 @@ import { IS_PROJECTOR_MODE } from '../constants';
  * Live-screen phone broadcast (Phone Viewers).
  *
  * Lets people watch the current live slide (the one sent to the projector by
- * “Canlı Yayın”) fullscreen on their phones via a QR code. The main process
+ * “Yansıtmayı Başlat”) fullscreen on their phones via a QR code. The main process
  * holds the token + WebSocket fan-out; this hook only manages the
  * renderer-side state (URL, QR, client count). JPEG frames of the live slide
  * are pushed by useLiveScreenShare (mounted once in App.tsx).

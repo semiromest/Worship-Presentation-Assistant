@@ -71,7 +71,7 @@ function useTransitionManager(
     if (slideTransitionKey(currentSlide) === slideTransitionKey(prevSlide)) {
       if (currentSlide && prevSlide) {
           // Update if content actually changed
-          const shallowEqual = (a: any, b: any) => {
+          const shallowEqual = (a: unknown, b: unknown) => {
             if (a === b) return true;
             if (!a || !b) return false;
             if (typeof a !== 'object' || typeof b !== 'object') return a === b;
@@ -79,12 +79,12 @@ function useTransitionManager(
             const bKeys = Object.keys(b);
             if (aKeys.length !== bKeys.length) return false;
             for (const k of aKeys) {
-              if (a[k] !== b[k]) return false;
+              if ((a as Record<string, unknown>)[k] !== (b as Record<string, unknown>)[k]) return false;
             }
             return true;
           };
 
-          const itemsEqual = (x: any[], y: any[]) => {
+          const itemsEqual = (x: readonly { id?: string }[], y: readonly { id?: string }[]) => {
             if (x === y) return true;
             if (!Array.isArray(x) || !Array.isArray(y)) return false;
             if (x.length !== y.length) return false;
@@ -291,7 +291,7 @@ export const AnimatedPreview = memo(({
       {/* Empty state */}
       {!incoming && !outgoing && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-white/20 text-sm">{t('preview.waiting')}</span>
+          <span className="text-white/55 text-sm">{t('preview.waiting')}</span>
         </div>
       )}
     </div>

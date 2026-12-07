@@ -13,8 +13,17 @@ import { ipcMain, type WebContents, type WebFrameMain } from 'electron';
 /** Channels a projector output renderer may use. Keep this list read-only. */
 export const PROJECTOR_CHANNELS: ReadonlySet<string> = new Set([
   'projector-ready',
-  // NDI Program window only; main checks the sender before using the audio.
+  // NDI Program/Studio windows only; main checks the sender before using the audio.
   'program-audio:pcm',
+  // NDI Studio window: reads its scene and acknowledges received frames (main checks the sender).
+  'ndi-studio:get-scene',
+  'ndi:connect',
+  // NDI Studio window: asks the phone for a keyframe when its decoder needs one.
+  'phone:keyframe',
+  // Live-source slides (camera, NDI, phone, mirrored window) on any output: what to receive, and the
+  // current id of a window captured by its title. Main validates both; neither changes app state.
+  'live-slide:watch',
+  'desktop:resolve-window',
   'cache-google-font',
   'media:getThumbnail',
   'stt:get-status',

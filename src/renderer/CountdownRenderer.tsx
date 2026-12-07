@@ -120,4 +120,3 @@ const CountdownRenderer = memo(({ slide, size = 'preview' }: CountdownRendererPr
 CountdownRenderer.displayName = 'CountdownRenderer';
 
 export default CountdownRenderer;
-export { useCountdown, formatTime };

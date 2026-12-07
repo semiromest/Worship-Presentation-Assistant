@@ -129,9 +129,9 @@
 .loop-row[data-drop=before]{box-shadow:0 -2px 0 #60a5fa}
 .loop-row[data-drop=after]{box-shadow:0 2px 0 #60a5fa}
 .loop-row[data-dragging=true]{opacity:.45}
-.loop-grip{color:#ffffff4d;cursor:grab;flex-shrink:0}
+.loop-grip{color:#ffffff66;cursor:grab;flex-shrink:0}
 .loop-row:hover .loop-grip{color:#ffffffa8}
-.loop-index{width:20px;flex-shrink:0;text-align:right;font-family:ui-monospace,'Cascadia Code',monospace;font-size:11px;color:#ffffff66}
+.loop-index{width:20px;flex-shrink:0;text-align:right;font-family:ui-monospace,'Cascadia Code',monospace;font-size:11px;color:#ffffff8c}
 .loop-thumb{position:relative;width:76px;aspect-ratio:16/9;flex-shrink:0;border-radius:6px;overflow:hidden;background:#0b0b0d;box-shadow:inset 0 0 0 1px #ffffff12}
 .loop-thumb img{width:100%;height:100%;object-fit:cover}
 .loop-thumb .media-thumb-empty{color:#ffffff40}

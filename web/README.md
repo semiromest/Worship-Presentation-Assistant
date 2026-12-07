@@ -22,7 +22,11 @@ It is a working app: you can present from it, and your work is saved in the brow
 | Google Drive | Google Identity Services provides a browser access token, and `bridge/drive.ts` calls the Drive REST API: the same `drive.file` scope, app folder and `.gpres` files as the desktop app. Needs configuration, see below. |
 | Offline use | The production build writes the full file list into `sw.js`, and the whole app is cached on first visit. Pages are network-first, so a new deploy shows up on the next online load; hashed assets are cache-first, and the previous version is kept for pages that are still open. The app is installable (`manifest.webmanifest`). The dev server serves `sw.js` with an empty list, so nothing is cached during development. |
 
-These are still desktop-only and show a notice, or do nothing, on the web: PowerPoint import, live captions (Soniox), phone remote/share/screen mirror, music (YouTube) and updates. They need a server or the Electron main process.
+These are still desktop-only and show a notice, or are hidden, on the web: PowerPoint import, live captions (Soniox), phone remote/share/screen mirror, music (YouTube), the Broadcast page (studio sources, NDI, live streaming, ATEM switcher and panels), image text translation, image optimisation, PDF import, Google Slides, the AI connection (MCP) and updates. They need a server or the Electron main process.
+
+The renderer detects these with `typeof window.electronAPI?.x === 'function'`. The bridge answers every unknown method with a no-op through a proxy, so a desktop-only capability must be listed as `undefined` in `bridge/index.ts`, or its UI appears and does nothing.
+
+The welcome screen, the go-live plan and the open-source licenses page are shared with the desktop app. On the web, the licenses page links to the repository's license and to ffmpeg.org, since the third-party notices file ships only with the desktop installer.
 
 ## Google Drive setup
 

@@ -13,6 +13,7 @@ import { useBackgroundMusicPlayback } from '../hooks/useBackgroundMusicPlayback'
 import { useMusicPreparation } from '../hooks/useMusicPreparation';
 import { canAttachSlideMusic } from '../../shared/youtubeMusic';
 import { OPEN_SLIDE_MUSIC, PLAY_SLIDE_MUSIC } from '../slideMusicEvents';
+import { readRecentMusic, RECENT_MUSIC_EVENT, type RecentMusicEntry } from '../recentMusic';
 
 export default function BackgroundMusicPopover({ onAddSlide, label }: { label?: string; onAddSlide?: (track: YouTubeMusicResult) => void }) {
   useMusicPreparation();
@@ -39,6 +40,12 @@ export default function BackgroundMusicPopover({ onAddSlide, label }: { label?: 
   const [searched, setSearched] = useState(false);
   const [searching, setSearching] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
+  const [recent, setRecent] = useState<RecentMusicEntry[]>(() => readRecentMusic());
+  useEffect(() => {
+    const refresh = () => setRecent(readRecentMusic());
+    window.addEventListener(RECENT_MUSIC_EVENT, refresh);
+    return () => window.removeEventListener(RECENT_MUSIC_EVENT, refresh);
+  }, []);
   const { audioRef, loading, track, error, setError, liveSlide, current, playing,
     playYouTube, playFile, playPause, playSlide, stop, onPlaying, ended, onError } = useBackgroundMusicPlayback();
   const close = () => { stop(); setOpen(false); playSfx('close'); };
@@ -146,6 +153,20 @@ export default function BackgroundMusicPopover({ onAddSlide, label }: { label?: 
           </div>
           </header>
           <section className="design-music-body">
+          {!attachmentTarget && recent.length > 0 && <div data-testid="recent-music" className="mb-3">
+            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-white/45">{t('settings.recentMusic')}</h3>
+            <div className="space-y-1">{recent.map(entry => {
+              const key = entry.kind === 'youtube' ? entry.id : entry.path;
+              const active = entry.kind === 'youtube' ? track?.id === entry.id : current === entry.path;
+              return <button key={key} type="button" data-testid="recent-music-item" disabled={!!liveSlide}
+                onClick={() => { if (entry.kind === 'youtube') void playYouTube({ id: entry.id, title: entry.title, duration: entry.duration }); else playFile(entry.path); }}
+                className={cn('w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs disabled:opacity-40', active ? 'bg-blue-600/20 text-blue-200' : 'bg-white/5 text-white/70 hover:bg-white/10')}>
+                {entry.kind === 'youtube' ? <Play className="w-3.5 h-3.5 shrink-0" /> : <Music className="w-3.5 h-3.5 shrink-0" />}
+                <span className="min-w-0 flex-1 truncate">{entry.kind === 'youtube' ? entry.title : entry.path.split(/[\\/]/).pop()}</span>
+                {entry.kind === 'youtube' && entry.duration > 0 && <span className="shrink-0 text-[11px] text-white/55">{Math.floor(entry.duration / 60)}:{String(entry.duration % 60).padStart(2, '0')}</span>}
+              </button>;
+            })}</div>
+          </div>}
           {source === 'local' ? <>
             <div className="flex gap-2"><button type="button" onClick={chooseFolder} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 px-2 py-2 text-xs font-semibold"><FolderOpen className="w-3.5 h-3.5" />{t('settings.backgroundMusicChooseFolder')}</button>{folder && <ControlTooltip descriptionKey={'settings.backgroundMusicRefresh'}><button type="button" onClick={() => void scan()} title={t('settings.backgroundMusicRefresh')} className="rounded-lg border border-white/10 px-2 text-white/60 hover:bg-white/10"><RefreshCw className="w-3.5 h-3.5" /></button></ControlTooltip>}</div>
             {folder && <ControlTooltip><div className="mt-2 text-[11px] text-white/55 truncate" title={folder}>{folder}</div></ControlTooltip>}

@@ -97,7 +97,7 @@ export function useShare(): { startShare: () => Promise<void>; stopShare: () => 
     const offMotion = useStore.subscribe(state => state.uiMotionEnabled, publish);
     publish();
     return () => { unsub(); offMotion(); clearTimeout(timer); };
-  }, [practice]);
+  }, [practice, slideImagesRef]);
 
   // Main → renderer events: client count, network change, status re-hydration.
   useEffect(() => {
@@ -156,7 +156,7 @@ export function useShare(): { startShare: () => Promise<void>; stopShare: () => 
     } catch (error) {
       setToastMessage(t('common.phoneShareFailed', { detail: error instanceof Error ? error.message : String(error) }), 'error');
     }
-  }, [setShareActive, setShareUrl, setShareQr, setShareClientCount, setShareNetworkChanged, setToastMessage, t]);
+  }, [setShareActive, setShareUrl, setShareQr, setShareClientCount, setShareNetworkChanged, setToastMessage, t, slideImagesRef]);
 
   const stopShare = useCallback(async () => {
     await window.electronAPI?.shareStop?.();

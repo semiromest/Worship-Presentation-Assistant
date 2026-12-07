@@ -4,7 +4,6 @@ import type { BibleData, BibleBook, Chapter, Verse } from './bibleParser';
 import { dbGet, dbSet } from './indexedDbCache';
 
 const DB_TTL_TRANSLATIONS = 7 * 24 * 60 * 60 * 1000;
-const DB_TTL_COMPLETE = 30 * 24 * 60 * 60 * 1000;
 const CONCURRENCY = 10;
 
 const USX_BOOK_ORDER = [
@@ -19,7 +18,7 @@ function htmlToText(html: string): string {
 
 class FetchBibleApi {
   private client = new FetchClient();
-  private loadedCollection: any = null;
+  private loadedCollection: Awaited<ReturnType<FetchClient['fetch_collection']>> | null = null;
   private memCache: Map<string, { data: unknown; expiresAt: number }> = new Map();
 
   async fetchTranslations(): Promise<GetResourcesItem[]> {

@@ -56,10 +56,10 @@ test('streaming package round trip preserves original bytes and deduplicates ide
     await readGpres(file, lib, undefined, { validateOnly: true });
     assert.deepEqual(await fs.readdir(root), before);
     const opened = await readGpres(file, lib);
-    assert.equal(opened.data.custom.retained, true);
+    assert.equal((opened.data.custom as { retained?: boolean }).retained, true);
     assert.equal(opened.data.slides[0].operatorNotes, 'notes');
     assert.equal(opened.data.slides[0].mediaUrl, opened.data.slides[0].thumbnailUrl);
-    const name = opened.data.slides[0].mediaUrl.split('/').pop();
+    const name = String(opened.data.slides[0].mediaUrl).split('/').pop()!;
     assert.deepEqual(await fs.readFile(path.join(lib, name)), bytes);
     assert.ok(name.startsWith(createHash('sha256').update(bytes).digest('hex')));
   }));
@@ -76,7 +76,7 @@ test('inline images are validated, content-deduplicated and restored on open', (
     const opened = await readGpres(file, lib);
     assert.equal(opened.mediaCount, 1);
     assert.equal(opened.data.slides[0].mediaUrl, opened.data.slides[0].thumbnailUrl);
-    const name = opened.data.slides[0].mediaUrl.split('/').pop();
+    const name = String(opened.data.slides[0].mediaUrl).split('/').pop()!;
     assert.deepEqual(await fs.readFile(path.join(lib, name)), bytes);
   }));
 test('malformed inline image base64 is rejected before creating the output', () =>
@@ -288,9 +288,9 @@ test('generated group image dependencies are portable even without a slide backg
     await writeGpresFile(JSON.stringify(data), file, root);
     const lib = path.join(root, 'fresh-library'),
       opened = await readGpres(file, lib),
-      ref = opened.data.slides[0].styles.generatedGroupBackground.image;
+      ref = (opened.data.slides[0].styles as { generatedGroupBackground: { image: string } }).generatedGroupBackground.image;
     assert.ok(ref.startsWith('local-resource://media/'));
-    assert.equal(await fs.readFile(path.join(lib, ref.split('/').pop()), 'utf8'), 'gradient-image');
+    assert.equal(await fs.readFile(path.join(lib, ref.split('/').pop()!), 'utf8'), 'gradient-image');
   }));
 test('bundled legacy project converts without losing slides or media', () => fixture(async root => {
   const lib = path.join(root, 'library');

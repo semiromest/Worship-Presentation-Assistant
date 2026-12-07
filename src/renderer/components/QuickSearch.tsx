@@ -238,7 +238,7 @@ export default function QuickSearch() {
             placeholder={t('quickSearchSet.placeholder')}
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
           />
           <kbd className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/50">Esc</kbd>
         </div>
@@ -250,7 +250,7 @@ export default function QuickSearch() {
             return (
               <li key={entry.result.id} role="presentation">
                 {(index === 0 || GROUP_OF[entries[index - 1].kind] !== group) && (
-                  <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                  <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-white/55">
                     {groupLabel[group]}
                   </div>
                 )}
@@ -283,7 +283,7 @@ export default function QuickSearch() {
           {!entries.length && (
             <li role="presentation" className="px-4 py-6 text-center text-xs text-white/50">
               {query.trim() ? t('common.quickSearch.noResults') : t('quickSearchSet.hint')}
-              {!query.trim() && noBible && <div className="mt-1 text-white/35">{t('common.quickSearch.noBible')}</div>}
+              {!query.trim() && noBible && <div className="mt-1 text-white/55">{t('common.quickSearch.noBible')}</div>}
             </li>
           )}
         </ul>

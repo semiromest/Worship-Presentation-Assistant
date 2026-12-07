@@ -30,7 +30,7 @@ async function setup(info) {
   }
   return f;
 }
-test('presentation header adapts to content width and keeps PowerPoint separate from file saving', async ({}, info) => {
+test('presentation header adapts to content width and groups import sources in one menu', async ({}, info) => {
   let app;
   try {
     const f = await setup(info);
@@ -74,11 +74,13 @@ test('presentation header adapts to content width and keeps PowerPoint separate 
         expect(m.overflow).toBe(false);
         expect(m.inside, language + ':' + width + ':' + zoom).toBe(true);
         if (m.stacked) expect(m.actions).toBeGreaterThanOrEqual(m.info);
-        const trigger = header.getByRole('button', { name: 'PowerPoint', exact: true });
+        const importLabel = require(`../../src/renderer/locales/${language}/translation.json`).library.import;
+        const trigger = header.getByRole('button', { name: importLabel, exact: true });
         await trigger.click();
-        const menu = p.getByRole('menu', { name: 'PowerPoint', exact: true });
+        const menu = p.getByRole('menu', { name: importLabel, exact: true });
         await expect(menu).toBeVisible();
-        await expect(menu.getByRole('menuitem')).toHaveCount(2);
+        // Drive is always offered; PowerPoint, PDF, Google Slides and Canva depend on the build and practice mode.
+        expect(await menu.getByRole('menuitem').count()).toBeGreaterThanOrEqual(2);
         const box = await menu.boundingBox();
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(await p.evaluate(() => innerWidth));
@@ -136,28 +138,28 @@ test('current presentation actions preserve rename, save, file and dialog behavi
     await p.keyboard.press('Space');
     await expect.poll(() => app.evaluate(() => global.headerCalls.save)).toBe(1);
     await expect(current.getByRole('status')).toContainText(require('../../src/renderer/locales/tr/translation.json').library.saved);
-    await current.getByRole('button', { name: 'Dosyaya Kaydet', exact: true }).click();
+    await current.getByRole('button', { name: 'Dışa aktar', exact: true }).click();
+    await p.getByRole('menuitem', { name: 'Sunum dosyası (.gpres)', exact: true }).click();
     await expect.poll(() => app.evaluate(() => global.headerCalls.file)).toBe(1);
     await tools.getByRole('button', { name: 'Dosyadan Aç', exact: true }).click();
     await expect.poll(() => app.evaluate(() => global.headerCalls.open)).toBe(1);
-    const ppt = tools.getByRole('button', { name: 'PowerPoint', exact: true });
-    await ppt.focus();
+    const importMenu = tools.getByRole('button', { name: 'İçe aktar', exact: true });
+    await importMenu.focus();
     await p.keyboard.press('Enter');
     const menu = p.getByRole('menu');
     await expect(menu).toBeVisible();
-    await p.keyboard.press('Home');
-    await p.keyboard.press('Enter');
+    await menu.getByRole('menuitem', { name: 'PowerPoint dosyası (.pptx)', exact: true }).click();
     await expect.poll(() => app.evaluate(() => global.headerCalls.ppt)).toBe(1);
     await expect(menu).toBeHidden();
     await tools.getByRole('button', { name: 'Otomatik Yedekler', exact: true }).click();
     await expect(p.getByRole('dialog')).toBeVisible();
     await p.keyboard.press('Escape');
     await expect(p.getByRole('dialog')).toBeHidden();
-    const drive = tools.getByRole('button', { name: 'Google Drive', exact: true });
-    await drive.click();
+    await importMenu.click();
+    await p.getByRole('menuitem', { name: 'Google Drive', exact: true }).click();
     await expect(p.getByRole('dialog')).toBeVisible();
     await p.keyboard.press('Escape');
-    await expect(drive).toBeFocused();
+    await expect(importMenu).toBeFocused();
     await expect(current.getByRole('button', { name: 'Slaytları Düzenle', exact: true })).toHaveCount(0);
     await expect(current.locator('.presentation-current-actions > button')).toHaveCount(2);
     await p.locator('[data-guide-anchor="nav-slides"]').click();

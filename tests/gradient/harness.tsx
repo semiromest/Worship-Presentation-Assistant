@@ -7,7 +7,7 @@ import { useEditorDeck } from '../../src/renderer/editor/useEditorDeck';
 import { useStore } from '../../src/renderer/state/useStore';
 import i18n from '../../src/renderer/i18n';
 import type { Presentation } from '../../src/renderer/types';
-import { undoReducer } from '../../src/renderer/state/undoReducer';
+import { undoReducer, type UndoState } from '../../src/renderer/state/undoReducer';
 
 export function mount(deck: Presentation, advanced = false) {
   void i18n.changeLanguage('en');
@@ -17,11 +17,11 @@ export function mount(deck: Presentation, advanced = false) {
   function Harness() {
     const [preview, setPreview] = useState<GradientPreview | null>(null);
     const [enabled, setEnabled] = useState(true);
-    const [history, setHistory] = useState({ past: [] as any[], present: deck, future: [] as any[] });
+    const [history, setHistory] = useState<UndoState>({ past: [], present: deck, future: [] });
     const editor = useEditorDeck({ deck, initialSlide: deck.slides[0], editableOnly: false });
     const current = advanced ? (editor.buildSavePayload() ?? deck) : history.present;
     useEffect(() => {
-      (window as any).gradientHarness = {
+      (window as unknown as { gradientHarness?: unknown }).gradientHarness = {
         read: () => current,
         cancelPreview: () => setEnabled(false),
         undo: () => (advanced ? editor.undo() : setHistory((h) => undoReducer(h, { type: 'UNDO' }))),

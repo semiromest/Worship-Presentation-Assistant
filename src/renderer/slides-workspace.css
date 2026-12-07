@@ -168,7 +168,7 @@
 .slide-search-icon{flex:none;width:16px;height:16px;color:#ffffff66;transition:color .15s}
 .design-slide-search:focus-within>.slide-search-icon{color:#cbd5e1}
 .design-slide-search input{flex:1;min-width:0;width:100%;height:28px;padding:0;border:0;outline:none;border-radius:0;background:transparent;color:#ffffffe0;font-size:13px;line-height:20px;appearance:none}
-.design-slide-search input::placeholder{color:#ffffff66}
+.design-slide-search input::placeholder{color:#ffffff73}
 .design-slide-search input::-webkit-search-cancel-button,.design-slide-search input::-webkit-search-decoration{-webkit-appearance:none}
 .design-slide-search .slide-search-clear{display:flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:#ffffff80}
 .design-slide-search .slide-search-clear:hover{background:#ffffff10;color:#fff}

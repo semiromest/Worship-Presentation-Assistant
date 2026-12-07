@@ -106,14 +106,14 @@ export default function LanguagePicker({ selected, onSelect, exclude = [], auto,
                 aria-activedescendant={rows.length ? `${listId}-${clamped}` : undefined}
                 onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onKeyDown}
                 placeholder={t('common.sttTargetLanguageSearch')} aria-label={t('common.sttTargetLanguageSearch')}
-                className="w-full rounded-lg border border-white/10 bg-black/30 py-1.5 pl-8 pr-2.5 text-xs text-white placeholder:text-white/35 outline-none focus-visible:border-blue-500/60" />
+                className="w-full rounded-lg border border-white/10 bg-black/30 py-1.5 pl-8 pr-2.5 text-xs text-white placeholder:text-white/45 outline-none focus-visible:border-blue-500/60" />
             </div>
             <div ref={listRef} id={listId} role="listbox" aria-label={ariaLabel} className="max-h-72 space-y-0.5 overflow-y-auto">
               {rows.length === 0 && <p className="px-2 py-3 text-center text-[11px] text-white/50">{t('common.sttTargetLanguageNoResults')}</p>}
               {rows.slice(0, autoCount).map((row, index) => renderRow(row, index))}
-              {suggested.length > 0 && <p className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/40">{t('common.sttSuggestedLanguages')}</p>}
+              {suggested.length > 0 && <p className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">{t('common.sttSuggestedLanguages')}</p>}
               {rows.slice(autoCount, autoCount + suggested.length).map((row, index) => renderRow(row, autoCount + index))}
-              {suggested.length > 0 && <p className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">{t('common.sttAllLanguages')}</p>}
+              {suggested.length > 0 && <p className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-white/55">{t('common.sttAllLanguages')}</p>}
               {rows.slice(autoCount + suggested.length).map((row, index) => renderRow(row, autoCount + suggested.length + index))}
             </div>
           </Popover.Popup>

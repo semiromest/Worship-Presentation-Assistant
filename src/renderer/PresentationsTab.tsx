@@ -90,6 +90,7 @@ const LazyAnimatedPreview = memo(function LazyAnimatedPreview({ slide, preset }:
       return () => io.disconnect();
     }
     setVisible(true);
+    return undefined;
   }, []);
 
   return (
@@ -342,15 +343,13 @@ export default function PresentationsTab({
   const setDrivePanelOpen = useStore((s) => s.setDrivePanelOpen);
   const [googleSlidesOpen, setGoogleSlidesOpen] = useState(false);
   const practice = usePractice();
-  const googleSlidesButtonRef = useRef<HTMLButtonElement>(null);
-  const canvaButtonRef = useRef<HTMLButtonElement>(null);
+  // Drive, Google Slides and Canva open from the Import menu; their dialogs return focus to its trigger.
+  const importTriggerRef = useRef<HTMLButtonElement>(null);
   const [canvaAvailable, setCanvaAvailable] = useState(false);
   const [canvaOpen, setCanvaOpen] = useState(false);
   useEffect(() => {
     if (!practice) void window.electronAPI?.canvaAvailable?.().then(setCanvaAvailable).catch(() => {});
   }, [practice]);
-  const drivePanelOpen = useStore((s) => s.drivePanelOpen);
-  const driveButtonRef = useRef<HTMLButtonElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [isAutosaveOpen, setIsAutosaveOpen] = useState(false);
@@ -719,42 +718,41 @@ export default function PresentationsTab({
             </button>}
           </div>
           <div className="presentations-tool-group">
+            {/* Every import source lives in one menu so the header shows a few clear choices instead of seven equal buttons. */}
+            <Menu.Root>
+              <Menu.Trigger ref={importTriggerRef} className="presentation-action">
+                <FileUp aria-hidden="true" />{isImporting ? t('common.importing') : t('library.import')}<ChevronDown aria-hidden="true" />
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner side="bottom" align="start" sideOffset={6} className="presentation-ppt-menu">
+                  <Menu.Popup className="presentation-ppt-popup" aria-label={t('library.import')}>
+                    <Menu.Item onClick={() => { setDrivePanelOpen(true); playSfx('open'); }} className="presentation-ppt-item">
+                      <Cloud aria-hidden="true" />Google Drive
+                    </Menu.Item>
+                    {!practice && onImportPptx && typeof window.electronAPI?.googleSlidesStatus === 'function' && <Menu.Item onClick={() => setGoogleSlidesOpen(true)}
+                      disabled={isImporting || isExporting} className="presentation-ppt-item">
+                      <Cloud aria-hidden="true" />Google Slides
+                    </Menu.Item>}
+                    {!practice && onImportPptx && canvaAvailable && <Menu.Item onClick={() => setCanvaOpen(true)}
+                      disabled={isImporting || isExporting} className="presentation-ppt-item">
+                      <Cloud aria-hidden="true" />Canva
+                    </Menu.Item>}
+                    {onImportPptx && <Menu.Separator className="presentation-ppt-separator" />}
+                    {onImportPptx && <Menu.Item onClick={() => void handleImportPptx()} disabled={isImporting || isExporting} className="presentation-ppt-item">
+                      <FileUp aria-hidden="true" />{t('library.importPptxFile')}
+                    </Menu.Item>}
+                    {!practice && onImportPptx && typeof window.electronAPI?.selectPdfFile === 'function' && <Menu.Item onClick={() => void handleImportPptx(undefined, 'pdf')}
+                      disabled={isImporting || isExporting} className="presentation-ppt-item">
+                      <FileText aria-hidden="true" />{t('library.importPdf')}
+                    </Menu.Item>}
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
             <button type="button" onClick={() => setIsAutosaveOpen(true)} aria-haspopup="dialog" className="presentation-action">
               <DatabaseBackup aria-hidden="true" />{t('nav.autosaves')}
             </button>
-            <button ref={driveButtonRef} type="button" onClick={() => { setDrivePanelOpen(true); playSfx('open'); }} aria-haspopup="dialog" aria-expanded={drivePanelOpen} className="presentation-action">
-              <Cloud aria-hidden="true" />Google Drive
-            </button>
-            {!practice && onImportPptx && typeof window.electronAPI?.googleSlidesStatus === 'function' && <button ref={googleSlidesButtonRef} type="button" onClick={() => setGoogleSlidesOpen(true)}
-              disabled={isImporting || isExporting} aria-haspopup="dialog" className="presentation-action">
-              <Cloud aria-hidden="true" />Google Slides
-            </button>}
-            {!practice && onImportPptx && canvaAvailable && <button ref={canvaButtonRef} type="button" onClick={() => setCanvaOpen(true)}
-              disabled={isImporting || isExporting} aria-haspopup="dialog" className="presentation-action">
-              <Cloud aria-hidden="true" />Canva
-            </button>}
           </div>
-          {!practice && onImportPptx && typeof window.electronAPI?.selectPdfFile === 'function' && <button type="button" onClick={() => void handleImportPptx(undefined, 'pdf')}
-            disabled={isImporting || isExporting} className="presentation-action">
-            <FileText aria-hidden="true" />{t('library.importPdf')}
-          </button>}
-          <Menu.Root>
-            <Menu.Trigger className="presentation-action">
-              <FileUp aria-hidden="true" />{t('library.powerPoint')}<ChevronDown aria-hidden="true" />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner side="bottom" align="start" sideOffset={6} className="presentation-ppt-menu">
-                <Menu.Popup className="presentation-ppt-popup" aria-label={t('library.powerPoint')}>
-                  {onImportPptx && <Menu.Item onClick={() => void handleImportPptx()} disabled={isImporting || isExporting} className="presentation-ppt-item">
-                    <FileUp aria-hidden="true" />{isImporting ? t('common.importing') : t('common.importPptx')}
-                  </Menu.Item>}
-                  <Menu.Item onClick={() => void handleExportPptx()} disabled={isExporting || isImporting} className="presentation-ppt-item">
-                    <FileDown aria-hidden="true" />{isExporting ? t('common.exporting') : t('common.exportPptx')}
-                  </Menu.Item>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
         </div>
         <section aria-label={t('library.current')} className="presentation-current">
           <div className="presentation-current-layout">
@@ -779,13 +777,28 @@ export default function PresentationsTab({
               </div>
             </div>
             <div className="presentation-current-actions">
-              <button data-guide-anchor="save" type="button" onClick={saveCurrentPreset} disabled={isSaving} className="presentation-action">
+              {/* One Save (the in-app library) plus an Export menu for file copies keeps the save model to two clear ideas. */}
+              <button data-guide-anchor="save" type="button" onClick={saveCurrentPreset} disabled={isSaving} className="presentation-action presentation-action-primary">
                 {isSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Save aria-hidden="true" />}
                 {isSaving ? t('common.saving') : t('library.save')}
               </button>
-              {onSaveFile && <button type="button" onClick={onSaveFile} className="presentation-action">
-                <HardDrive aria-hidden="true" />{t('library.saveFile')}
-              </button>}
+              <Menu.Root>
+                <Menu.Trigger className="presentation-action">
+                  <FileDown aria-hidden="true" />{isExporting ? t('common.exporting') : t('library.export')}<ChevronDown aria-hidden="true" />
+                </Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Positioner side="bottom" align="end" sideOffset={6} className="presentation-ppt-menu">
+                    <Menu.Popup className="presentation-ppt-popup" aria-label={t('library.export')}>
+                      {onSaveFile && <Menu.Item onClick={onSaveFile} className="presentation-ppt-item">
+                        <HardDrive aria-hidden="true" />{t('library.saveFile')}
+                      </Menu.Item>}
+                      <Menu.Item onClick={() => void handleExportPptx()} disabled={isExporting || isImporting} className="presentation-ppt-item">
+                        <FileDown aria-hidden="true" />{t('library.exportPptx')}
+                      </Menu.Item>
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
             </div>
           </div>
         </section>
@@ -1092,10 +1105,10 @@ export default function PresentationsTab({
           )}
         </div>
       </div>
-      <DrivePanel returnFocus={driveButtonRef} />
-      {googleSlidesOpen && <CloudPresentationDialog provider="googleSlides" onClose={() => setGoogleSlidesOpen(false)} returnFocus={googleSlidesButtonRef}
+      <DrivePanel returnFocus={importTriggerRef} />
+      {googleSlidesOpen && <CloudPresentationDialog provider="googleSlides" onClose={() => setGoogleSlidesOpen(false)} returnFocus={importTriggerRef}
         onImport={file => handleImportPptx({ googleSlidesId: file.id, name: file.name })} />}
-      {canvaOpen && <CloudPresentationDialog provider="canva" onClose={() => setCanvaOpen(false)} returnFocus={canvaButtonRef}
+      {canvaOpen && <CloudPresentationDialog provider="canva" onClose={() => setCanvaOpen(false)} returnFocus={importTriggerRef}
         onImport={file => handleImportPptx({ canvaId: file.id, name: file.name })} />}
     </div>
   );

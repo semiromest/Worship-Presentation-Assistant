@@ -509,7 +509,7 @@ export default function ServiceSections({
                         maxLength={8}
                         aria-label={`${title(b)} · ${t('sections.time')}`}
                         title={t('sections.timeHint')}
-                        className="w-16 shrink-0 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-xs font-mono tabular-nums text-white/60 placeholder:text-white/25 hover:border-white/15 focus:border-blue-400/60 focus:bg-black/20 focus:text-white focus:outline-none"
+                        className="w-16 shrink-0 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-xs font-mono tabular-nums text-white/60 placeholder:text-white/45 hover:border-white/15 focus:border-blue-400/60 focus:bg-black/20 focus:text-white focus:outline-none"
                         onBlur={event => {
                           const time = event.currentTarget.value.trim();
                           const current = useStore.getState().presentation;

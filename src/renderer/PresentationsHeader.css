@@ -169,6 +169,11 @@
   outline: 2px solid #60a5fa;
   outline-offset: -2px;
 }
+.presentation-ppt-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border-normal);
+}
 .presentation-ppt-item[data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;

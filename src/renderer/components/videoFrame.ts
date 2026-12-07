@@ -88,8 +88,8 @@ export function extractVideoFrameDataUrl(mediaUrl: string): Promise<string | nul
     };
 
     const afterSeek = () => {
-      if (typeof (video as any).requestVideoFrameCallback === 'function') {
-        (video as any).requestVideoFrameCallback(() => { if (!settled) capture(); });
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        video.requestVideoFrameCallback(() => { if (!settled) capture(); });
         setTimeout(() => { if (!settled) capture(); }, 800);
       } else {
         requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (!settled) capture(); }, 80)));

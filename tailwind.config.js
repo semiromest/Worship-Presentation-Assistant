@@ -18,9 +18,11 @@ module.exports = {
         },
       },
       // Contrast-safe opacity scale for white text on dark backgrounds
-      // All values meet ≥4.5:1 on #181818 (--bg-surface)
-      // white/92 = ~14.2:1, white/65 = ~9.2:1, white/45 = ~5.8:1
-      // white/30 = ~3.4:1  ← FAILS 4.5:1 — never use for body text
+      // Measured WCAG ratios on #181818 (--bg-surface):
+      // white/92 = 15.2:1, white/65 = 8.0:1, white/55 = 6.1:1, white/50 = 5.3:1,
+      // white/45 = 4.5:1 (AA minimum, use for placeholders/hints only)
+      // white/40 = 3.8:1, white/35 = 3.2:1, white/30 = 2.7:1  ← FAIL 4.5:1 — never use for text
+      // (fine for decorative icons/separators and disabled controls)
       opacity: {
         92: '0.92',
         65: '0.65',

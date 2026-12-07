@@ -12,7 +12,7 @@ type Layer = { key: string; text: string; leaving: boolean };
  * transparent frame (never black), so the camera picture is never covered. Lines cross-fade with
  * the presentation's transition duration.
  */
-export default function LyricsView() {
+export default function LyricsView({ captions = true }: { captions?: boolean }) {
   const ready = useStore((s) => s.projectorReady);
   const blackout = useStore((s) => s.isBlackout);
   const slide = useStore((s) => s.presentation.slides[s.liveIndex]);
@@ -75,7 +75,7 @@ export default function LyricsView() {
           </p>
         </div>
       ))}
-      {visible && <CaptionOverlay slide={slide} />}
+      {captions && visible && <CaptionOverlay slide={slide} />}
     </div>
   );
 }

@@ -34,6 +34,7 @@ export const DEFAULT_DESKTOP: DesktopPreferences = {
 const COMMANDS: readonly DesktopCommand[] = ['previous', 'next', 'blackout'];
 
 export function validAccelerator(value: unknown): value is string {
+  // eslint-disable-next-line no-control-regex -- rejecting control characters is the point
   return typeof value === 'string' && value.trim().length > 0 && !/[\x00-\x1f\x7f]/.test(value);
 }
 

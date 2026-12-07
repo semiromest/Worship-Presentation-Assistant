@@ -37,18 +37,20 @@ test('reviewed real Genesis 23 pattern restores three bridges without mutating s
   }
 });
 
-test('unknown local identity requires full reviewed chapter; names do not authorize rules', () => {
-  assert.equal(getChapterReading(book, fixture.chapter, { type: 'local', id: 'unknown.xml' }).available.length, 17);
+test('unknown local identity requires full reviewed chapter; other sources fall back to empty-follower merge', () => {
+  const evidence = (chapter: Chapter, from: Parameters<typeof getChapterReading>[2]) =>
+    getChapterReading(book, chapter, from).entries.filter((entry) => entry.evidence).map((entry) => entry.evidence);
+  assert.deepEqual(evidence(fixture.chapter, { type: 'local', id: 'unknown.xml' }), Array(3).fill('verified-rule'));
   for (const other of [
     { type: 'online' as const, id: 'other.xml' },
     { ...source, revision: 'unreviewed' },
   ]) {
-    assert.equal(getChapterReading(book, fixture.chapter, other).available.length, 17);
-    assert.equal(getChapterReading(book, fixture.chapter, other).entries.length, 20);
+    assert.equal(getChapterReading(book, fixture.chapter, other).entries.length, 17);
+    assert.deepEqual(evidence(fixture.chapter, other), Array(3).fill('empty-followers'));
   }
   const modified = structuredClone(fixture.chapter);
   modified.verses[0].text += '!';
-  assert.equal(getChapterReading(book, modified, source).entries.length, 20);
+  assert.deepEqual(evidence(modified, source), Array(3).fill('empty-followers'));
   const renamed = { ...book, name: 'Genesis' };
   assert.equal(getChapterReading(renamed, fixture.chapter, source).entries.length, 17);
 });
@@ -74,18 +76,47 @@ test('explicit ranges cover their last verse and preserve empty placeholders as 
   assert.equal(reading.entries[0].records.length, 2);
 });
 
-test('empty records never authorize a guessed merge, even at chapter boundaries', () => {
+test('a verse with text absorbs the empty verses after it; leading empties stay missing', () => {
   const chapter = make([
     { number: '1', text: '' },
     { number: '2', text: 'Two' },
     { number: '3', text: '' },
     { number: '4', text: '' },
+    { number: '5', text: 'Five' },
+    { number: '6', text: '' },
   ]);
   const reading = getChapterReading(book, chapter);
-  assert.equal(reading.entries.length, 4);
-  assert.equal(resolveReadingReference(reading, ['3']).status, 'unresolved');
+  assert.deepEqual(
+    reading.entries.map((entry) => [entry.number, entry.issue ?? entry.evidence ?? null]),
+    [
+      ['1', 'empty'],
+      ['2–4', 'empty-followers'],
+      ['5–6', 'empty-followers'],
+    ]
+  );
+  assert.equal(reading.entries[1].records.length, 3);
+  assert.equal(resolveReadingReference(reading, ['3']).entries[0].number, '2–4');
   assert.equal(resolveReadingReference(reading, ['1-4']).status, 'partial');
-  assert.deepEqual(createScriptureSlides(book, chapter, ['1-4'], config), []);
+  assert.equal(resolveReadingReference(reading, ['2-6']).status, 'complete');
+  assert.match(createScriptureSlides(book, chapter, ['6'], config)[0], /^Yaratılış 3:5–6/);
+});
+
+test('text-critical omissions are never absorbed into the previous verse', () => {
+  const matthew: BibleBook = { number: '40', name: 'Matta', chapters: [] };
+  const chapter = {
+    number: '18',
+    verses: [
+      { number: '10', text: 'Ten' },
+      { number: '11', text: '' },
+      { number: '12', text: 'Twelve' },
+    ],
+  };
+  const reading = getChapterReading(matthew, chapter);
+  assert.deepEqual(
+    reading.entries.map((entry) => entry.number),
+    ['10', '11', '12']
+  );
+  assert.equal(reading.entries[1].issue, 'empty');
 });
 
 test('overlaps and duplicates disable affected units but preserve unrelated text', () => {

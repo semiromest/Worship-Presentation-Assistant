@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { playSfx } from '../sfx';
+import type { UpdaterEvent } from '../../shared/updaterEvents';
+import { exhaustive } from '../../shared/exhaustive';
 
 export type UpdaterStatus = 'idle' | 'checking' | 'uptodate' | 'available' | 'downloading' | 'downloaded' | 'error';
 
@@ -25,7 +27,7 @@ export const initialUpdaterState: UpdaterState = {
   errorMessage: null,
 };
 
-export function updaterReducer(state: UpdaterState, event: { type: string; payload?: any }): UpdaterState {
+export function updaterReducer(state: UpdaterState, event: UpdaterEvent): UpdaterState {
   switch (event.type) {
     case 'checking-for-update':
       return { ...state, status: 'checking', errorMessage: null };
@@ -52,6 +54,7 @@ export function updaterReducer(state: UpdaterState, event: { type: string; paylo
     case 'error':
       return { ...state, status: 'error', errorMessage: event.payload?.message ?? 'Unknown error' };
     default:
+      exhaustive(event); // an unknown IPC event still leaves the state unchanged
       return state;
   }
 }
@@ -97,16 +100,18 @@ export function initUpdaterSync(): void {
 export async function checkUpdates(): Promise<void> {
   if (!api()?.checkForUpdates) return;
   const res = await api().checkForUpdates();
-  if (!res.ok && res.error) {
-    useUpdaterStore.setState((s) => updaterReducer(s, { type: 'error', payload: { message: res.error } }));
+  const message = res.ok ? undefined : res.error;
+  if (message) {
+    useUpdaterStore.setState((s) => updaterReducer(s, { type: 'error', payload: { message } }));
   }
 }
 
 export async function downloadUpdate(): Promise<void> {
   if (!api()?.downloadUpdate) return;
   const res = await api().downloadUpdate();
-  if (!res.ok && res.error) {
-    useUpdaterStore.setState((s) => updaterReducer(s, { type: 'error', payload: { message: res.error } }));
+  const message = res.ok ? undefined : res.error;
+  if (message) {
+    useUpdaterStore.setState((s) => updaterReducer(s, { type: 'error', payload: { message } }));
   }
 }
 

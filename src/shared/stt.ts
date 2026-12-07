@@ -43,8 +43,6 @@ export interface SttSessionConfig {
 export type SttEvent =
   | { type: 'captions'; sessionId: string | null; captions: CaptionSnapshot }
   | { type: 'status'; sessionId: string | null; status: SttSessionStatus; config?: SttSessionConfig | null }
-  | { type: 'result'; sessionId: string; targetLanguage?: string; tokens: SttToken[] }
-  | { type: 'endpoint'; sessionId: string }
   | { type: 'finished'; sessionId: string }
   | { type: 'error'; code: SttErrorCode; message: string; sessionId: string | null };
 

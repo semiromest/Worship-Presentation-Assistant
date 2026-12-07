@@ -138,3 +138,33 @@ test('continuous paints at the highest supported rate do not starve delayed vide
   assert.ok(h.videos.length >= 100, 'video continues after the initial 100 ms delay');
   h.send({ type: 'stop' }); await flush();
 });
+
+test('follow pacing sends each new frame once on an even beat and the monitor preview is scaled to RGBA', async () => {
+  const h = harness();
+  h.send({ type: 'start', name: 'studio', fps: 30, audio: false, straightAlpha: false, pacing: 'follow' });
+  await flush();
+  h.send({ type: 'preview', intervalMs: 33, maxWidth: 2, maxHeight: 1 });
+  // A 4x2 BGRA frame: blue-ish pixels, so the preview's red/blue swap is visible.
+  const frame = () => { const b = new Uint8Array(32); for (let i = 0; i < 8; i++) b.set([200, 10, 20, 255], i * 4); return b.buffer; };
+  h.send({ type: 'frame', data: frame(), width: 4, height: 2, stride: 16 });
+  await h.tick(4);
+  assert.equal(h.videos.length, 0, 'held half a frame, to absorb paint jitter');
+  await h.tick(24);
+  assert.equal(h.videos.length, 1, 'then sent, not on a free-running 30 Hz tick');
+  await h.tick(28); await h.tick(40);
+  assert.equal(h.videos.length, 1, 'nothing new: no repeat inside 3 frame periods');
+  h.send({ type: 'frame', data: frame(), width: 4, height: 2, stride: 16 });
+  await h.tick(44);
+  assert.equal(h.videos.length, 1, 'an early frame waits for its beat');
+  await h.tick(56);
+  assert.equal(h.videos.length, 2);
+  await h.tick(108);
+  assert.equal(h.videos.length, 2, 'a late frame is not replaced by a repeat');
+  await h.tick(160);
+  assert.equal(h.videos.length, 3, 'a still picture is repeated after 3 periods');
+  const preview = h.messages.find((m): m is Extract<FromNdiWorker, { type: 'preview' }> => m.type === 'preview');
+  assert.ok(preview);
+  assert.equal(preview.width, 4, 'a small frame is never enlarged');
+  assert.deepEqual([...new Uint8Array(preview.data).subarray(0, 4)], [20, 10, 200, 255]);
+  h.send({ type: 'stop' }); await flush();
+});

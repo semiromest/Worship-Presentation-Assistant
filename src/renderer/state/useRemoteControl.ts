@@ -1,3 +1,4 @@
+import type { RemoteActionMessage } from '../../shared/electronApi';
 import { usePractice } from '../hooks/usePractice';
 import { markTourReady } from './useTourStore';
 import { finishTour, isHelpActive } from '../components/Tour/tourController';
@@ -8,16 +9,13 @@ import { useStore } from './useStore';
 import { useShallow } from 'zustand/shallow';
 import { useSttStore } from './useSttStore';
 import { IS_PROJECTOR_MODE, PROJECTOR_DISPLAY_ID } from '../constants';
-import { chooseDefaultOutputDisplay, effectiveOutputSlideIndex } from '../../shared/displays';
+import { chooseDefaultOutputDisplay, effectiveOutputSlideIndex, isDisplayMode } from '../../shared/displays';
 import { findLockedSlideIndex } from '../slideLock';
 import { VIRTUAL_OUTPUT_IDS, isVirtualOutputId } from '../../shared/virtualOutputs';
 import { getActivePartIndex, getDisplayStep, getNextPartIndex, getPartIndex, getPreviousPartIndex, getSlideDisplayContent } from '../../shared/slideContent';
-import { createSlide } from '../hooks/useSlideOperations';
-import { DEFAULT_STYLES } from '../constants';
-import { makeSlideId } from '../utils';
+import { buildScriptureSlides } from '../slideBuilders';
 import { describeQuickVerseError, resolveQuickVerse } from '../quickVerse';
 import { bibleRepository } from '../bibleRepository';
-import type { Slide } from '../types';
 import { playSfx, withSfxOutputTransition } from '../sfx';
 import { confirmDialog } from '../dialogs';
 import { desktopCommandsBlocked } from '../desktopState';
@@ -61,9 +59,7 @@ export function useRemoteControl() {
   const { t } = useTranslation();
   const {
     setLiveIndex,
-    setLiveSlideId,
     setInstantTransition,
-    setSelectedSlideId,
     setIsBlackout,
     setIsProjectorWindowOpen,
     setProjectorReady,
@@ -215,7 +211,7 @@ export function useRemoteControl() {
     }
 
     // Remote action listener
-    const handleRemoteAction = async (data: any) => {
+    const handleRemoteAction = async (data: RemoteActionMessage) => {
       if (desktopCommandsBlocked()) return;
       if (!data?.action) return;
       if (isHelpActive()) finishTour('interrupted');
@@ -328,21 +324,7 @@ export function useRemoteControl() {
           // the operator can queue the verse for later.
           const latest = useStore.getState();
           const locked = findLockedSlideIndex(latest.presentation.slides) >= 0;
-          const groupId = makeSlideId();
-          const chunks = outcome.result.slides;
-          const newSlides: Slide[] = chunks.map((chunk, idx) =>
-            createSlide('text', {
-              content: chunk,
-              scripture: true,
-              group: {
-                id: groupId,
-                title: outcome.result.groupTitle,
-                part: idx + 1,
-                parts: chunks.length,
-              },
-              styles: { ...DEFAULT_STYLES, fontSize: 70, backgroundColor: '', textColor: '' },
-            }),
-          );
+          const newSlides = buildScriptureSlides(outcome.result.slides, outcome.result.groupTitle);
           const nextSlides = [...latest.presentation.slides, ...newSlides];
           dispatchUndo({ type: 'SET', payload: { ...latest.presentation, slides: nextSlides } });
           if (goLive && !locked) {
@@ -474,7 +456,7 @@ export function useRemoteControl() {
       // its first snapshot, navigation, blackout and mode have all been applied.
       setProjectorReady(false);
 
-  removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data: any) => {
+  removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data) => {
     if (data && typeof data === 'object') {
       if (data.fullPresentation) {
         // Initial snapshot (open) or re-sync after reload: replace the state
@@ -512,8 +494,8 @@ export function useRemoteControl() {
         setInstantTransition(data.instantTransition);
       }
 
-      if (typeof data.outputMode === 'string') {
-        setOutputWindowMode(data.outputMode as any);
+      if (isDisplayMode(data.outputMode)) {
+        setOutputWindowMode(data.outputMode);
       }
       if (data.fullPresentation) setProjectorReady(true);
     }
@@ -564,7 +546,7 @@ export function useRemoteControl() {
     }
     void promptStopCaptions();
   });
-  removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data: any) => {
+  removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data) => {
     if (data?.isProjectorOpen !== undefined) {
       setIsProjectorWindowOpen(data.isProjectorOpen);
     }

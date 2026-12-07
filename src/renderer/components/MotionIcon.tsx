@@ -38,7 +38,8 @@ export default function MotionIcon({ name, active = false, loop = false, eventKe
     .replace(/\bid="([^"]+)"/g, `id="${prefix}-$1"`)
     .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`)
     .replace(/width="16" height="16"/, 'width="100%" height="100%"') }), [source, prefix]);
-  const event = useMemo(() => ({}), [name, active, eventKey]);
+  // A new identity whenever the icon, its state or its event key changes: each one plays once.
+  const event = useMemo(() => ({ name, active, eventKey }), [name, active, eventKey]);
   const played = useRef<object | null>(null);
 
   useLayoutEffect(() => {

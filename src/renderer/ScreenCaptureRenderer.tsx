@@ -5,7 +5,7 @@ import { Monitor } from 'lucide-react';
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface ScreenCaptureRendererProps {
-  sourceId: any;
+  sourceId?: string;
   sourceName: string;
   volume?: number;
   muted?: boolean;
@@ -20,7 +20,7 @@ interface StreamState {
 
 // ─── Custom Hook ────────────────────────────────────────────────────────────
 
-function useScreenStream(sourceId: string, captureAudio: boolean = true) {
+function useScreenStream(sourceId: string | undefined, captureAudio: boolean = true) {
   const [streamState, setStreamState] = useState<StreamState>({ status: 'idle' });
   const streamRef = useRef<MediaStream | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -40,7 +40,8 @@ function useScreenStream(sourceId: string, captureAudio: boolean = true) {
     try {
       setStreamState({ status: 'connecting' });
 
-      const stream = await (navigator.mediaDevices as any).getUserMedia({
+      // Electron desktop capture uses Chrome's legacy `mandatory` constraints, which lib.dom does not model.
+      const constraints = {
         audio: captureAudio ? {
           mandatory: {
             chromeMediaSource: 'desktop',
@@ -54,11 +55,12 @@ function useScreenStream(sourceId: string, captureAudio: boolean = true) {
             maxFrameRate: 60,
           },
         },
-      });
+      } as unknown as MediaStreamConstraints;
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
       // Check if aborted
       if (controller.signal.aborted) {
-        stream.getTracks().forEach((track: { stop: () => any; }) => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
 

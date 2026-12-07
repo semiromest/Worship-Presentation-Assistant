@@ -25,79 +25,6 @@ export interface IBibleParser {
   format: 'zefania' | 'holyBible' | 'helloAo';
 }
 
-const BOOK_NAMES_TR: string[] = [
-  'Tekvin',
-  'Çıkış',
-  'Levililer',
-  'Sayılar',
-  "Yasa'nın Tekrarı",
-  'Yeşu',
-  'Hakimler',
-  'Rut',
-  '1.Samuel',
-  '2.Samuel',
-  '1.Krallar',
-  '2.Krallar',
-  '1.Tarihler',
-  '2.Tarihler',
-  'Ezra',
-  'Nehemya',
-  'Ester',
-  'Eyüp',
-  'Mezmurlar',
-  "Süleyman'ın Özdeyişleri",
-  'Vaiz',
-  'Ezgiler Ezgisi',
-  'Yeşaya',
-  'Yeremya',
-  'Ağıtlar',
-  'Hezekiel',
-  'Daniel',
-  'Hoşea',
-  'Yoel',
-  'Amos',
-  'Ovadya',
-  'Yunus',
-  'Mika',
-  'Nahum',
-  'Habakkuk',
-  'Sefanya',
-  'Haggay',
-  'Zekeriya',
-  'Malaki',
-  'Matta',
-  'Markos',
-  'Luka',
-  'Yuhanna',
-  'Elçilerin İşleri',
-  'Romalılar',
-  '1.Korintliler',
-  '2.Korintliler',
-  'Galatyalılar',
-  'Efesliler',
-  'Filipililer',
-  'Koloseliler',
-  '1.Selanikliler',
-  '2.Selanikliler',
-  '1.Timoteos',
-  '2.Timoteos',
-  'Titus',
-  'Filimon',
-  'İbraniler',
-  'Yakup',
-  '1.Petrus',
-  '2.Petrus',
-  '1.Yuhanna',
-  '2.Yuhanna',
-  '3.Yuhanna',
-  'Yahuda',
-  'Vahiy',
-];
-
-function getBookName(index: number): string {
-  return BOOK_NAMES_TR[index - 1] || `Kitap ${index}`;
-}
-
 function hasParseError(doc: Document): boolean {
   return doc.getElementsByTagName('parsererror').length > 0;
 }
@@ -156,7 +83,7 @@ export class HolyBibleParser implements IBibleParser {
     }
 
     const bibleElement = doc.querySelector('bible');
-    let bibleName = bibleElement?.getAttribute('translation') || 'Holy Bible';
+    const bibleName = bibleElement?.getAttribute('translation') || 'Holy Bible';
 
     const allBooks: BibleBook[] = [];
     let bookIndex = 0;

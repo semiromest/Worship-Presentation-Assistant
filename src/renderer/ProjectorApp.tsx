@@ -1,3 +1,4 @@
+import { isDisplayMode } from '../shared/displays';
 import { useEffect } from 'react';
 import { useStore } from './state/useStore';
 import { DEFAULT__TRANSITION, PROJECTOR_DISPLAY_ID, injectTransitionStyles } from './constants';
@@ -9,12 +10,15 @@ import { useSlideOperations } from './hooks/useSlideOperations';
 import { useStt } from './hooks/useStt';
 import CaptionOverlay from './components/CaptionOverlay';
 import LyricsView from './components/LyricsView';
-import { NDI_LYRICS_OUTPUT_ID, NDI_PROGRAM_OUTPUT_ID } from '../shared/virtualOutputs';
+import { KEYED_OUTPUT_IDS, NDI_CAPTIONS_OUTPUT_ID, NDI_LYRICS_OUTPUT_ID, NDI_PROGRAM_OUTPUT_ID, NDI_STUDIO_OUTPUT_ID } from '../shared/virtualOutputs';
 import { useProgramVideoAudio } from './hooks/useProgramAudioTap';
+import StudioView, { CaptionsOutputView } from './ndi/StudioView';
 
-/** The NDI Lyrics window is a key layer: its page must stay transparent from the first paint. */
 const IS_LYRICS_OUTPUT = PROJECTOR_DISPLAY_ID === NDI_LYRICS_OUTPUT_ID;
-if (IS_LYRICS_OUTPUT) {
+const IS_CAPTIONS_OUTPUT = PROJECTOR_DISPLAY_ID === NDI_CAPTIONS_OUTPUT_ID;
+const IS_STUDIO_OUTPUT = PROJECTOR_DISPLAY_ID === NDI_STUDIO_OUTPUT_ID;
+/** NDI key layers (lyrics, captions, studio): the page must stay transparent from the first paint. */
+if (KEYED_OUTPUT_IDS.includes(PROJECTOR_DISPLAY_ID ?? '')) {
   for (const element of [document.documentElement, document.body]) element.style.setProperty('background', 'transparent', 'important');
   injectTransitionStyles();
 }
@@ -22,15 +26,14 @@ import LiveOverlays from './components/LiveOverlays';
 
 export default function ProjectorApp() {
   useStt();
-  // The NDI Program window sends the sound of the videos it plays.
-  useProgramVideoAudio(PROJECTOR_DISPLAY_ID === NDI_PROGRAM_OUTPUT_ID);
+  // The NDI Program and Studio windows send the sound of the videos they play.
+  useProgramVideoAudio(PROJECTOR_DISPLAY_ID === NDI_PROGRAM_OUTPUT_ID || IS_STUDIO_OUTPUT);
   useEffect(() => {
     const { dispatchUndo, setLiveIndex, setIsBlackout, setMediaVolume, setIsMediaMuted,
       setInstantTransition, setOutputWindowMode, setProjectorReady } = useStore.getState();
     setProjectorReady(false);
     const receiverToken = crypto.randomUUID();
-    let removeProjectorUpdate: (() => void) | undefined;
-  removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data: any) => {
+    const removeProjectorUpdate = window.electronAPI?.onProjectorUpdate?.((data) => {
     if (data && typeof data === 'object' && (!data.receiverToken || data.receiverToken === receiverToken)) {
       if (data.fullPresentation) {
         // Initial snapshot (open) or re-sync after reload: replace the state
@@ -68,8 +71,8 @@ export default function ProjectorApp() {
         setInstantTransition(data.instantTransition);
       }
 
-      if (typeof data.outputMode === 'string') {
-        setOutputWindowMode(data.outputMode as any);
+      if (isDisplayMode(data.outputMode)) {
+        setOutputWindowMode(data.outputMode);
       }
       if (data.fullPresentation) setProjectorReady(true);
     }
@@ -83,7 +86,10 @@ export default function ProjectorApp() {
   const instant = useStore(s => s.instantTransition);
   useEffect(() => { if (!instant) return; const timer = setTimeout(() => useStore.getState().setInstantTransition(false), 0);
     return () => clearTimeout(timer); }, [instant]);
-  return IS_LYRICS_OUTPUT ? <LyricsView /> : <ProjectorView />;
+  if (IS_LYRICS_OUTPUT) return <LyricsView />;
+  if (IS_CAPTIONS_OUTPUT) return <CaptionsOutputView />;
+  if (IS_STUDIO_OUTPUT) return <StudioView Presentation={ProjectorView} />;
+  return <ProjectorView />;
 }
 
 function ProjectorView() {

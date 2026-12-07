@@ -8,8 +8,9 @@ import { MusicEnvelope, MUSIC_FADE_IN_MS, MUSIC_FADE_OUT_MS } from '../audio/mus
 import { toFileUrl } from '../utils';
 import type { YouTubeMusicResult } from '../../shared/youtubeMusic';
 import { slideMusicAutoPlay } from '../../shared/youtubeMusic';
-import { NDI_PROGRAM_OUTPUT_ID } from '../../shared/virtualOutputs';
+import { NDI_PROGRAM_OUTPUT_ID, NDI_STUDIO_OUTPUT_ID } from '../../shared/virtualOutputs';
 import { useProgramMusicAudio } from './useProgramAudioTap';
+import { rememberFile, rememberYouTube } from '../recentMusic';
 
 export function useBackgroundMusicPlayback() {
   const { t } = useTranslation();
@@ -41,7 +42,8 @@ export function useBackgroundMusicPlayback() {
   const liveSlide = useStore(activeMusicSlide);
   const audienceOpen = useStore(hasAudienceOutput);
   // While NDI Program is on, the music also feeds its audio (volume, fades and mute included).
-  useProgramMusicAudio(audioRef, useStore(state => !!state.outputAssignments[NDI_PROGRAM_OUTPUT_ID]?.isOpen));
+  // Music joins the NDI Program and NDI Studio mixes; main applies the studio scene's music switch.
+  useProgramMusicAudio(audioRef, useStore(state => !!state.outputAssignments[NDI_PROGRAM_OUTPUT_ID]?.isOpen || !!state.outputAssignments[NDI_STUDIO_OUTPUT_ID]?.isOpen));
   const audienceCue = useStore(audienceMusicCue);
   const presentationId = useStore(state => state.presentation.id);
   const setCurrent = useStore(state => state.setBackgroundMusicCurrent);
@@ -112,6 +114,7 @@ export function useBackgroundMusicPlayback() {
       if (!response.ok) { setError(translate.current('settings.youtubePlayError')); finishManualPlay(true); return; }
       stream.current = response.streamId;
       setCurrent(response.url); setPlaying(true);
+      rememberYouTube(video);
     } catch { if (ownRequest === request.current) { setError(translate.current('settings.youtubePlayError')); finishManualPlay(true); } }
     finally { if (ownRequest === request.current) setLoading(false); }
   }, [mixer, setCurrent, setPlaying, finishManualPlay]);
@@ -150,6 +153,7 @@ export function useBackgroundMusicPlayback() {
     if (!youtubeActive.current && state.backgroundMusicCurrent === file && state.backgroundMusicPlaying) return;
     stop(); manualPlayPending.current = true; mixer.update({ gain: 1 }); mixer.reset(); setTrack(null);
     setCurrent(file); setPlaying(true);
+    rememberFile(file);
   };
   const playPause = () => {
     if (!current && liveSlide?.youtubeMusic && desiredKey) {

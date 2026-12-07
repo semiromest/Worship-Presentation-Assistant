@@ -1,3 +1,4 @@
+import { connectMcpTools } from './mcp/mcpTools';
 import { loadPresetList } from './presetLibrary';
 import { useOptionalServiceWarmup } from './hooks/useOptionalServiceWarmup';
 import { startupReady } from './startupReady';
@@ -19,6 +20,7 @@ import {
   Settings,
   Paintbrush,
   Loader2,
+  Radio,
 } from 'lucide-react';
 
 const SlideEditor = lazy(() => import('./SlideEditor'));
@@ -30,6 +32,7 @@ const ScriptureBrowser = lazy(loadScriptureBrowser);
 const MediaLoopTab = lazy(() => import('./MediaLoopTab'));
 const CountdownTab = lazy(() => import('./CountdownTab'));
 const ScreenCaptureTab = lazy(() => import('./ScreenCaptureTab'));
+const NdiStudioTab = lazy(() => import('./NdiStudioTab'));
 const CalendarTab = lazy(() => import('./CalendarTab'));
 const PresentationsTab = lazy(() => import('./PresentationsTab'));
 const HymnsTab = lazy(() => import('./HymnsTab'));
@@ -58,6 +61,8 @@ import { useSttSlideTracker } from './hooks/useSttSlideTracker';
 import { useShare } from './hooks/useShare';
 import { useSttStore } from './state/useSttStore';
 import { initUpdaterSync, useUpdaterStore } from './state/useUpdaterStore';
+import { syncStoredStudioScene } from './ndi/studioStore';
+import { useBlackmagicBridge } from './ndi/blackmagic';
 
 // Components
 import Toolbar from './components/Toolbar';
@@ -77,6 +82,8 @@ import Toast from './components/Toast';
 import DesktopHost from './components/DesktopHost';
 import { usePractice } from './hooks/usePractice';
 import PptxImportWarnings from './components/PptxImportWarnings';
+import WelcomePage from './components/WelcomePage';
+import { shouldShowWelcome } from './welcomeStartup';
 
 import { registerTourAnchor, notifyPageVisit } from './components/Tour/tourController';
 
@@ -130,10 +137,18 @@ function RuntimeSync() {
     };
   }, []);
 
+  // AI connection (MCP): tool calls run here because this window owns the presentation.
+  useEffect(() => (practice || IS_PROJECTOR_MODE ? undefined : connectMcpTools()), [practice]);
+
   // ─── Updater sync (preload events → store) ────────────────────────────────
   useEffect(() => {
     initUpdaterSync();
   }, []);
+
+  // NDI Studio: main keeps the scene the studio output draws; hand it the saved one at startup.
+  useEffect(() => { if (!practice && !IS_PROJECTOR_MODE) syncStoredStudioScene(); }, [practice]);
+  // Blackmagic hardware: reconnect the saved ATEM switcher and USB panels; panel scene takes.
+  useBlackmagicBridge(!practice && !IS_PROJECTOR_MODE);
 
   const instantTransition = useStore(s => s.instantTransition);
   useEffect(() => {
@@ -190,6 +205,7 @@ function ControlApp({ commands }: { commands: AppCommands }) {
     handleYouTubeMusicAdd,
     handleAddAllMedia,
     handleScreenAdd,
+    handleLiveSourceAdd,
     handleQrSlideAdd,
     handleHymnAdd,
     handleAddCountdownToPresentation,
@@ -204,6 +220,10 @@ function ControlApp({ commands }: { commands: AppCommands }) {
     updateLoopItems,
     updateSlideProperty,
   } = operations;
+
+  const practiceMode = usePractice();
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !IS_PROJECTOR_MODE && shouldShowWelcome());
+  const closeWelcome = useCallback(() => setWelcomeOpen(false), []);
 
   useKeyboardNavigation({
     onDeleteSlides: deleteSelectedSlides,
@@ -233,6 +253,7 @@ function ControlApp({ commands }: { commands: AppCommands }) {
         { id: 'hymns', icon: Music, titleKey: 'nav.hymns' },
         { id: 'countdown', icon: Timer, titleKey: 'nav.countdown' },
         { id: 'screen', icon: Monitor, titleKey: 'nav.screen' },
+        { id: 'ndi', icon: Radio, titleKey: 'nav.ndi' },
         { id: 'calendar', icon: Calendar, titleKey: 'nav.calendar' },
         { id: 'editor', icon: Paintbrush, titleKey: 'nav.editor' },
         { id: 'settings', icon: Settings, titleKey: 'nav.settings' },
@@ -307,7 +328,7 @@ function ControlApp({ commands }: { commands: AppCommands }) {
           <ControlTooltip key={id} side="right" description={t(`tour.pages.${id}`)}><button
             key={id}
             data-guide-anchor={`nav-${id}`}
-            onClick={() => { if (activeTab !== id) playSfx('forward'); setActiveTab(id as any); notifyPageVisit(id); }}
+            onClick={() => { if (activeTab !== id) playSfx('forward'); setActiveTab(id); notifyPageVisit(id); }}
             title={t(titleKey)}
             aria-label={t(titleKey)}
             aria-current={activeTab === id ? 'page' : undefined}
@@ -450,6 +471,11 @@ function ControlApp({ commands }: { commands: AppCommands }) {
               <ScreenCaptureTab onAddScreenToPresentation={handleScreenAdd} />
             </div>
           )}
+          {activeTab === 'ndi' && (
+            <div ref={element => registerTourAnchor('page-ndi', element)} className="h-full">
+              <NdiStudioTab openOutput={openOutput} closeOutput={closeOutput} openLive={openLive} closeLive={closeLive} onAddLiveSlide={handleLiveSourceAdd} />
+            </div>
+          )}
           {activeTab === 'calendar' && (
             <div ref={element => registerTourAnchor('page-calendar', element)} className="h-full">
               <CalendarConnection onOpenPresentation={openSavedPresentationByName} />
@@ -522,6 +548,14 @@ function ControlApp({ commands }: { commands: AppCommands }) {
         </div>
       )}
       <PptxImportWarnings warnings={pptxWarnings} onClose={() => setPptxWarnings([])} />
+      {welcomeOpen && !practiceMode && (
+        <WelcomePage
+          onNew={(name) => operations.createNewPresentation({ confirm: false, name })}
+          onOpen={() => operations.openPresentation()}
+          onContinue={async (preset) => { await operations.applyPreset(preset); setActiveTab('slides'); }}
+          onClose={closeWelcome}
+        />
+      )}
     </div>
   );
 }

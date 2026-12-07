@@ -13,7 +13,7 @@ interface LiveShareModalProps {
 
 /**
  * Phone viewers modal — lets people watch the CURRENT LIVE SLIDE (the one sent
- * to the projector by "Canlı Yayın") fullscreen on their phones via a QR code.
+ * to the projector by "Yansıtmayı Başlat") fullscreen on their phones via a QR code.
  * View-only: phones receive JPEG frames over WebSocket, no controls.
  */
 export default function LiveShareModal({ onStartShare, onStopShare, onAddQrSlide }: LiveShareModalProps) {
@@ -29,12 +29,12 @@ export default function LiveShareModal({ onStartShare, onStopShare, onAddQrSlide
 
   const [busy, setBusy] = useState(false);
 
-  const toggle = async () => {
+  // One share request at a time: the buttons stay disabled until start/stop settles.
+  const run = async (action: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true);
     try {
-      if (shareActive) await onStopShare();
-      else await onStartShare();
+      await action();
     } finally {
       setBusy(false);
     }
@@ -125,7 +125,7 @@ export default function LiveShareModal({ onStartShare, onStopShare, onAddQrSlide
             </button>
             <button
               type="button"
-              onClick={onStopShare}
+              onClick={() => void run(onStopShare)}
               disabled={busy}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-xs font-bold transition-colors disabled:opacity-40"
             >
@@ -137,7 +137,7 @@ export default function LiveShareModal({ onStartShare, onStopShare, onAddQrSlide
       ) : (
         <button
           type="button"
-          onClick={onStartShare}
+          onClick={() => void run(onStartShare)}
           disabled={busy}
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-3 text-xs font-semibold text-white/60 hover:text-white hover:border-white/40 hover:bg-white/5 transition-colors disabled:opacity-40"
         >

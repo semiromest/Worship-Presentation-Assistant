@@ -1,8 +1,8 @@
 import { shallow } from 'zustand/shallow';
 import { normalizeSections } from '../../shared/sectionModel';
 import { getPartIndex, getSlideDisplayContent } from '../../shared/slideContent';
-import { Presentation } from '../types';
-import { applyProjectorPatch, UndoAction, undoReducer, UndoState } from './undoReducer';
+import type { Presentation } from '../types';
+import { applyProjectorPatch, type UndoAction, undoReducer, type UndoState } from './undoReducer';
 // UndoAction is used in setPresentationName to keep rename in undo history
 import {
   chooseDefaultOutputDisplay,
