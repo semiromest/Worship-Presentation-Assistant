@@ -222,7 +222,8 @@ test('music slides: add silently, live playback, pause, blackout, cancellation, 
     else await control.getByTestId('background-music-toggle').click();
     await control.getByTestId('music-source-local').click();
     await control.getByTestId('background-music-menu').getByRole('button', { name: /Choose Folder/ }).click();
-    const localTrack = control.getByRole('button', { name: /^local-test\.wav/ });
+    // Once played, the track is also listed under recent music; click the folder list entry.
+    const localTrack = control.getByRole('button', { name: /^local-test\.wav/ }).and(control.locator(':not([data-testid="recent-music-item"])'));
     await localTrack.click();
     await expect.poll(() => audio.evaluate(element => element.currentTime)).toBeGreaterThan(0.2);
     await localTrack.click();
