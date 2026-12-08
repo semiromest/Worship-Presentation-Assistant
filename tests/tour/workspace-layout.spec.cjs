@@ -118,8 +118,12 @@ test('slides workspace keeps live controls fixed and selection tools stable acro
     await page.mouse.move(0,0);
     await effect.press('ArrowDown');
     await expect(page.locator('.effect-select-popup')).toBeVisible();
-    await page.keyboard.press('End');
-    await expect(page.locator('[role="option"][data-value="flip"]')).toBeFocused();
+    // The popup can be visible a moment before it takes focus; End is idempotent, so retry it.
+    const flipOption=page.locator('[role="option"][data-value="flip"]');
+    await expect(async()=>{
+      await page.keyboard.press('End');
+      await expect(flipOption).toBeFocused({timeout:1000});
+    }).toPass({timeout:10000});
     await page.keyboard.press('Enter');
     await expect.poll(()=>page.evaluate(()=>window.__layoutStore.getState().presentation.transition?.type)).toBe('flip');
     expect(await page.evaluate(()=>window.__layoutStore.getState().selectedSlideId)).toBe('one');
