@@ -216,7 +216,10 @@ test('inline gradient designer auto-applies to the editor draft, persists a libr
     await page.getByTestId('gradient-quick-apply').click();
     await page.getByRole('button', { name: 'Deneme okyanus', exact: true }).click();
     await page.evaluate(() => window.__gradientStore.getState().openEditor('one'));
-    await editor(page).getByRole('tab', { name: 'Slayt', exact: true }).click();
+    // First editor open after a relaunch loads the lazy editor chunk; slow on CI runners.
+    const slideTab = editor(page).getByRole('tab', { name: 'Slayt', exact: true });
+    await expect(slideTab).toBeVisible({ timeout: 40000 });
+    await slideTab.click();
     const d = editor(page).getByTestId('gradient-designer');
     await d.getByRole('button', { name: /Deneme okyanus.*sil|sil.*Deneme okyanus/i }).click();
     expect(await page.evaluate(() => window.electronAPI.listGradientLibrary())).toEqual([]);

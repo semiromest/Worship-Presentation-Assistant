@@ -157,8 +157,9 @@ test('stage keeps imported chords aligned, readable and in sync with the control
         { vertical: 0, horizontal: 0, chordSizeRatio: 70 },
         { vertical: 0, horizontal: 0, chordSizeRatio: 70 },
       ]);
+      // Text fitting grows the size over a few frames after a resize: wait for it to settle larger.
+      await expect.poll(lyricSize, `lyrics grow at ${width} × ${height}`).toBeGreaterThan(previousSize);
       const fittedSize = await lyricSize();
-      expect(fittedSize).toBeGreaterThan(previousSize);
       previousSize = fittedSize;
       await output.screenshot({ path: info.outputPath(`stage-${width}.png`) });
     }
