@@ -73,6 +73,8 @@ jobs:
       - name: Fetch LGPL FFmpeg (Windows)
         if: runner.os == 'Windows'
         run: node scripts/fetch-ffmpeg.cjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate third-party notices
         run: node scripts/generate-third-party-notices.cjs
